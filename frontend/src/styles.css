@@ -1,0 +1,256 @@
+:root {
+  --bs-primary: #334155;
+  --bs-primary-rgb: 51, 65, 85;
+  --bs-info: #64748b;
+  --bs-info-rgb: 100, 116, 139;
+  --bs-primary-bg-subtle: #f1f5f9;
+  --bs-primary-border-subtle: #cbd5e1;
+  --bs-primary-text-emphasis: #0f172a;
+  --bs-info-bg-subtle: #f1f5f9;
+  --bs-info-border-subtle: #cbd5e1;
+  --bs-info-text-emphasis: #1e293b;
+  --bs-link-color: #334155;
+  --bs-link-hover-color: #0f172a;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.btn-primary {
+  --bs-btn-bg: #334155;
+  --bs-btn-border-color: #334155;
+  --bs-btn-hover-bg: #1e293b;
+  --bs-btn-hover-border-color: #1e293b;
+  --bs-btn-active-bg: #0f172a;
+  --bs-btn-active-border-color: #0f172a;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #334155;
+  --bs-btn-border-color: #334155;
+  --bs-btn-hover-bg: #334155;
+  --bs-btn-hover-border-color: #334155;
+  --bs-btn-active-bg: #1e293b;
+  --bs-btn-active-border-color: #1e293b;
+}
+
+.hover-card {
+  border: 1px solid #e2e8f0;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hover-card:hover {
+  border-color: #94a3b8;
+  background-color: #f8fafc;
+}
+
+/* Аукционная галерея на странице автомобиля */
+.car-gallery-main {
+  background-color: #0f172a;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.car-gallery-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%; /* deslop-ignore 19 */
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 23, 42, 0.65);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.car-gallery-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.car-gallery-thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.car-gallery-thumbs.car-gallery-thumbs-scroll {
+  display: flex;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.car-gallery-thumbs.car-gallery-thumbs-scroll .car-gallery-thumb {
+  flex: 0 0 112px;
+}
+
+@media (max-width: 575.98px) {
+  .car-gallery-thumbs {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .car-gallery-thumbs .car-gallery-thumb {
+    flex: 0 0 108px;
+  }
+}
+
+.car-gallery-thumb {
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  padding: 3px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.car-gallery-thumb:hover {
+  border-color: rgba(51, 65, 85, 0.55);
+}
+
+.car-gallery-thumb.active {
+  border-color: #334155;
+  box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.18);
+}
+
+.car-gallery-thumb-img {
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.car-gallery-thumb-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.2;
+}
+
+/* Полноэкранный Lightbox */
+.car-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: rgba(8, 12, 22, 0.94);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.car-lightbox-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.car-lightbox-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+}
+
+.car-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.car-lightbox-thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 4px;
+}
+
+.car-lightbox-thumbs .car-gallery-thumb {
+  flex: 0 0 104px;
+  background: #1e293b;
+}
+
+.car-lightbox-thumbs .car-gallery-thumb-label {
+  color: #e2e8f0;
+}
+
+/* Превью нескольких фото на карточке каталога */
+.car-card-photo-wrap {
+  background-color: #0f172a;
+  user-select: none;
+}
+
+.car-card-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%; /* deslop-ignore 19 */
+  border: 0;
+  background: rgba(15, 23, 42, 0.65);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.car-card-photo-wrap:hover .car-card-nav-btn {
+  opacity: 1;
+}
+
+.car-card-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.car-card-photo-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 12px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.car-card-bars {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 5px;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.car-card-bar {
+  flex: 1 1 0;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.42);
+  transition: background-color 0.15s ease;
+}
+
+.car-card-bar.active {
+  background: #ffffff;
+}
