@@ -118,7 +118,7 @@ export const CabinetPage: React.FC = () => {
 
       {error && <div className="alert alert-danger">{error}</div>}
 
-      {/* Переключатель вкладок */}
+      {/* Вкладки личного кабинета */}
       <ul className="nav nav-pills mb-4 gap-2">
         <li className="nav-item">
           <button
@@ -152,7 +152,7 @@ export const CabinetPage: React.FC = () => {
         </li>
       </ul>
 
-      {/* Вкладка 1: Избранное */}
+      {/* Избранные машины */}
       {tab === 'favorites' && (
         <div>
           {favCars.length === 0 ? (
@@ -171,7 +171,7 @@ export const CabinetPage: React.FC = () => {
         </div>
       )}
 
-      {/* Вкладка 2: Сохранённые расчёты */}
+      {/* Сохранённые расчёты */}
       {tab === 'calculations' && (
         <div className="card shadow-sm border-0 p-3">
           {calculations.length === 0 ? (
@@ -219,7 +219,7 @@ export const CabinetPage: React.FC = () => {
         </div>
       )}
 
-      {/* Вкладка 3: Заявки на подбор и осмотр */}
+      {/* Мои заявки на подбор и осмотр */}
       {tab === 'requests' && (
         <div className="row g-4">
           <div className="col-lg-7">

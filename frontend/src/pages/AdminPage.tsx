@@ -44,7 +44,7 @@ export const AdminPage: React.FC = () => {
       .get<AdminStats>('/admin/stats')
       .then((r) => setStats(r.data))
       .catch(() => {
-        // Статистика обновится при следующем действии
+        // Если не загрузилось — не страшно, обновлю при следующем действии
       });
   };
 
@@ -164,7 +164,7 @@ export const AdminPage: React.FC = () => {
         {errorMsg && <span className="badge bg-danger fs-6">{errorMsg}</span>}
       </div>
 
-      {/* Карточки статистики */}
+      {/* Верхние карточки со статистикой */}
       {stats && (
         <div className="row g-3 mb-4">
           <div className="col-6 col-md-3">
@@ -194,7 +194,7 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
-      {/* Вкладки админки */}
+      {/* Переключение разделов админки */}
       <ul className="nav nav-tabs mb-4">
         <li className="nav-item">
           <button

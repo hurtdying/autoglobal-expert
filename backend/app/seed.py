@@ -49,7 +49,7 @@ def _format_gallery(slug: str, items: list[tuple[str, str]]) -> list[dict[str, s
 
 
 def build_drom_gallery(slug: str, total_photos: int) -> list[dict[str, str]]:
-    """Формирует полную галерею конкретного автомобиля с Drom.ru."""
+    """Собираю список путей к локальным фоткам для машин с Drom."""
     extra_count = max(0, total_photos - len(DROM_HERO_ANGLES))
     extra = [
         (f"Фото лота №{idx}", f"detail_{idx:02d}")
@@ -59,7 +59,7 @@ def build_drom_gallery(slug: str, total_photos: int) -> list[dict[str, str]]:
 
 
 def build_encar_gallery(slug: str, total_photos: int) -> list[dict[str, str]]:
-    """Формирует полную галерею лота Encar в HD-качестве."""
+    """Собираю список путей к фоткам для корейских машин с Encar."""
     extra_count = max(0, total_photos - len(ENCAR_BASE_ANGLES))
     extra = [
         (f"Оснащение и детали — фото {n}", f"option_{n:02d}")
@@ -69,7 +69,7 @@ def build_encar_gallery(slug: str, total_photos: int) -> list[dict[str, str]]:
 
 
 INITIAL_CARS: list[dict] = [
-    # --- ЯПОНИЯ (Japan) ---
+    # Машины из Японии
     {
         "slug": "toyota-corolla-touring-2022-japan",
         "brand": "Toyota",
@@ -178,7 +178,7 @@ INITIAL_CARS: list[dict] = [
         "gallery": build_drom_gallery("honda-vezel-2022-japan", 26),
         "description": "Городской полноприводный кроссовер нового поколения с системой e:HEV, панорамным остеклением и льготной ставкой утильсбора.",
     },
-    # --- ЮЖНАЯ КОРЕЯ (Korea) ---
+    # Машины из Южной Кореи
     {
         "slug": "kia-sportage-2022-korea",
         "brand": "Kia",
@@ -347,7 +347,7 @@ INITIAL_CARS: list[dict] = [
         ],
         "description": "Флагманский спорткар Porsche 911 (992) Turbo S Cabriolet с оппозитным битурбо-мотором 3.7 л (650 л.с.), роботизированной КПП PDK и полным приводом. Кузов полностью защищён полиуретановой плёнкой (PPF), продлённая заводская гарантия действует до апреля 2028 года.",
     },
-    # --- КИТАЙ (China) ---
+    # Машины из Китая
     {
         "slug": "geely-coolray-2023-china",
         "brand": "Geely",
@@ -456,7 +456,7 @@ INITIAL_CARS: list[dict] = [
         "gallery": build_drom_gallery("volkswagen-tayron-2022-china", 31),
         "description": "Близкий родственник Volkswagen Tiguan с проверенным мотором 1.4 TSI (150 л.с.), малым объёмом для таможни и льготным утильсбором.",
     },
-    # --- США (USA) ---
+    # Машины из США
     {
         "slug": "honda-civic-touring-2022-usa",
         "brand": "Honda",
@@ -538,7 +538,7 @@ INITIAL_CARS: list[dict] = [
         "gallery": build_drom_gallery("ford-escape-hybrid-2022-usa", 13),
         "description": "Экономичный гибридный кроссовер с надёжной планетарной трансмиссией (по лицензии Toyota) и левым рулём.",
     },
-    # --- РОССИЯ (Russia - выездной подбор) ---
+    # Машины по России (выездной подбор)
     {
         "slug": "kia-sportage-2021-russia",
         "brand": "Kia",
@@ -624,15 +624,15 @@ INITIAL_CARS: list[dict] = [
 
 
 def seed_initial_data(db: Session) -> None:
-    """Начальное заполнение БД тарифами, пользователями и каталогом авто."""
-    # 1. Тарифные коэффициенты
+    """Заполняю базу начальными данными (тарифы, тестовые аккаунты и каталог), если она пустая."""
+    # 1. Сначала добавляю базовые тарифы
     for key, (name, value, unit) in DEFAULT_TARIFFS.items():
         exists = db.query(TariffSetting).filter(TariffSetting.key == key).first()
         if not exists:
             db.add(TariffSetting(key=key, name=name, value=value, unit=unit))
     db.commit()
 
-    # 2. Тестовые пользователи (администратор и клиент)
+    # 2. Создаю пару тестовых аккаунтов (админ и обычный клиент)
     admin = db.query(User).filter(User.email == "admin@autoselect.ru").first()
     if not admin:
         admin = User(
@@ -657,13 +657,13 @@ def seed_initial_data(db: Session) -> None:
     db.commit()
     db.refresh(student_user)
 
-    # 3. Каталог автомобилей по 5 рынкам
+    # 3. Заливаю каталог машин по всем 5 рынкам
     if db.query(Car).count() == 0:
         for item in INITIAL_CARS:
             db.add(Car(**item))
         db.commit()
 
-        # Добавим пару демонстрационных записей для личного кабинета клиента
+        # Сразу кидаю пару примеров в личный кабинет клиента, чтобы не было пусто
         first_car = db.query(Car).filter(Car.slug == "kia-sportage-2022-korea").first()
         second_car = db.query(Car).filter(Car.slug == "toyota-corolla-touring-2022-japan").first()
         if first_car:

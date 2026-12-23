@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 
 def _utcnow() -> datetime:
-    """Возвращает текущее UTC-время без tzinfo (совместимо с колонками TIMESTAMP)."""
+    """Беру текущее время в UTC без таймзоны, чтобы нормально писалось в TIMESTAMP."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
 from sqlalchemy import (
     Boolean,
@@ -21,7 +21,7 @@ from app.database import Base
 
 
 class User(Base):
-    """Пользователь системы (клиент или администратор/менеджер)."""
+    """Таблица пользователей — обычные клиенты и админ."""
 
     __tablename__ = "users"
 
@@ -45,7 +45,7 @@ class User(Base):
 
 
 class Car(Base):
-    """Карточка автомобиля в каталоге (США, Япония, Корея, Китай, РФ)."""
+    """Таблица машин в каталоге (у меня 5 рынков: США, Япония, Корея, Китай, РФ)."""
 
     __tablename__ = "cars"
 
@@ -56,15 +56,15 @@ class Car(Base):
     generation: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     year: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
 
-    # Рынок происхождения: USA | Japan | Korea | China | Russia
+    # Откуда машина: USA, Japan, Korea, China или Russia
     country: Mapped[str] = mapped_column(String(30), index=True, nullable=False)
     source_platform: Mapped[str] = mapped_column(String(80), default="", nullable=False)
 
-    # Исходная цена на площадке
+    # Цена на аукционе / площадке
     price_original: Mapped[float] = mapped_column(Float, nullable=False)
     currency: Mapped[str] = mapped_column(String(10), nullable=False)  # USD | JPY | KRW | CNY | RUB
 
-    # Технические характеристики
+    # Основные характеристики
     mileage_km: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
     engine_type: Mapped[str] = mapped_column(String(30), index=True, nullable=False)  # Бензин | Дизель | Гибрид | Электро
     engine_volume_cc: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -75,7 +75,7 @@ class Car(Base):
     steering_wheel: Mapped[str] = mapped_column(String(20), default="Левый", nullable=False)  # Левый | Правый
     color: Mapped[str] = mapped_column(String(40), default="Белый", nullable=False)
 
-    # Состояние, ремонт (для США) и сроки поставки
+    # Состояние, примерный ремонт (для США) и срок доставки
     condition_note: Mapped[str] = mapped_column(String(160), default="Без ДТП, заводской окрас", nullable=False)
     auction_grade: Mapped[str] = mapped_column(String(40), default="", nullable=False)
     estimated_repair_rub: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
@@ -93,7 +93,7 @@ class Car(Base):
 
 
 class TariffSetting(Base):
-    """Тарифный справочник калькулятора (курсы валют, фрахт, утильсбор, комиссия)."""
+    """Справочник тарифов для калькулятора (курсы, доставка, утильсбор, комиссия)."""
 
     __tablename__ = "tariff_settings"
 
@@ -106,7 +106,7 @@ class TariffSetting(Base):
 
 
 class Favorite(Base):
-    """Избранные автомобили пользователя."""
+    """Избранные машины, которые пользователь сохранил себе."""
 
     __tablename__ = "favorites"
     __table_args__ = (UniqueConstraint("user_id", "car_id", name="uq_user_car_fav"),)
@@ -121,7 +121,7 @@ class Favorite(Base):
 
 
 class SavedCalculation(Base):
-    """Сохранённый расчёт стоимости автомобиля в личном кабинете."""
+    """Сохранённые расчёты цены — показываю их в личном кабинете."""
 
     __tablename__ = "saved_calculations"
 
@@ -149,7 +149,7 @@ class SavedCalculation(Base):
 
 
 class SelectionRequest(Base):
-    """Заявка клиента на подбор/привоз автомобиля или выездной осмотр в РФ."""
+    """Заявки от клиентов на привоз авто или осмотр по РФ."""
 
     __tablename__ = "selection_requests"
 

@@ -50,7 +50,7 @@ export const CatalogPage: React.FC = () => {
       .get<FiltersMeta>('/cars/filters-meta')
       .then((res) => setMeta(res.data))
       .catch(() => {
-        // Списки фильтров останутся пустыми, если сервер недоступен
+        // Если бэкенд не ответил, просто оставляю списки фильтров пустыми
       });
   }, []);
 
@@ -133,7 +133,7 @@ export const CatalogPage: React.FC = () => {
         <span className="badge bg-dark fs-6">Найдено авто: {cars.length}</span>
       </div>
 
-      {/* Панель фильтров */}
+      {/* Блок фильтров */}
       <div className="card shadow-sm border-0 p-3 mb-4">
         <div className="row g-2">
           <div className="col-md-4">
@@ -313,7 +313,7 @@ export const CatalogPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Сетка карточек */}
+      {/* Список карточек машин */}
       {loading ? (
         <div className="text-center py-5">
           <div className="spinner-border text-primary"></div>

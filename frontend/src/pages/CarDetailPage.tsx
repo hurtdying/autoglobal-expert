@@ -102,7 +102,7 @@ export const CarDetailPage: React.FC = () => {
       </nav>
 
       <div className="row g-4">
-        {/* Левая колонка: фото и характеристики */}
+        {/* Слева вывожу фотки и характеристики */}
         <div className="col-lg-7">
           <div className="card shadow-sm border-0 overflow-hidden mb-4">
             <CarGallery
@@ -173,7 +173,7 @@ export const CarDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Правая колонка: смета «под ключ» и заявка */}
+        {/* Справа показываю цену под ключ и форму заявки */}
         <div className="col-lg-5">
           <div className="card shadow-sm border-0 p-4 mb-4">
             <div className="text-muted small">Итоговая стоимость «под ключ» в РФ:</div>
@@ -195,7 +195,7 @@ export const CarDetailPage: React.FC = () => {
                   try {
                     await toggleFavorite(car.id);
                   } catch {
-                    // Состояние кнопки не меняется при ошибке сети
+                    // Если запрос упал — оставляю кнопку как была
                   }
                 }}
                 className={`btn flex-grow-1 ${isFav ? 'btn-danger' : 'btn-outline-danger'}`}
@@ -260,7 +260,7 @@ export const CarDetailPage: React.FC = () => {
             <div className="small text-muted">{bd.util_note}</div>
           </div>
 
-          {/* Форма заявки по конкретному автомобилю */}
+          {/* Форма отправки заявки по этой машине */}
           <div className="card shadow-sm border-0 p-4">
             <h5 className="fw-bold mb-3">
               {car.country === 'Russia'

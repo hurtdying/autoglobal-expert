@@ -52,7 +52,7 @@ export const CarCard: React.FC<CarCardProps> = ({ car, matchPercent, reasons }) 
     try {
       await toggleFavorite(car.id);
     } catch {
-      // Игнорируем временную ошибку сети, состояние кнопки не меняется
+      // Если сеть моргнула — просто не меняю состояние кнопки
     }
   };
 

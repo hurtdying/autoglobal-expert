@@ -12,12 +12,12 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    """Базовый класс для всех ORM-моделей базы данных."""
+    """Базовый класс, от которого наследую все таблицы БД."""
     pass
 
 
 def get_db():
-    """Зависимость FastAPI для получения сессии БД на время HTTP-запроса."""
+    """Открываю сессию к базе на время запроса и потом обязательно закрываю."""
     db = SessionLocal()
     try:
         yield db

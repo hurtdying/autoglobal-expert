@@ -14,7 +14,7 @@ from app.seed import seed_initial_data
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """При старте создаёт таблицы PostgreSQL (если их нет) и заполняет начальные данные."""
+    """При запуске создаю таблицы в PostgreSQL (если их ещё нет) и заливаю стартовые данные."""
     Base.metadata.create_all(bind=engine)
     with engine.begin() as conn:
         conn.execute(
@@ -59,7 +59,7 @@ app.include_router(calculator.router)
 app.include_router(cabinet.router)
 app.include_router(admin.router)
 
-# Раздача собранного React-приложения (frontend/dist), если сборка выполнена
+# Если фронт уже собран (есть frontend/dist), раздаю его прямо отсюда
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 if FRONTEND_DIST.exists() and (FRONTEND_DIST / "index.html").exists():
     assets_dir = FRONTEND_DIST / "assets"

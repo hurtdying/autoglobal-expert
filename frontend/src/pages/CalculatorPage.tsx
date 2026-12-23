@@ -45,7 +45,7 @@ export const CalculatorPage: React.FC = () => {
       .get<TariffSetting[]>('/calculator/tariffs')
       .then((res) => setTariffs(res.data))
       .catch(() => {
-        // Курсы не отображаются при сбое запроса
+        // Если курсы не пришли — просто скрываю этот блок
       });
   }, []);
 
@@ -141,7 +141,7 @@ export const CalculatorPage: React.FC = () => {
         порога мощности 160 л.с. для утилизационного сбора и доставки
       </p>
 
-      {/* Полоса актуальных курсов */}
+      {/* Блок с курсами валют */}
       {currencyRates.length > 0 && (
         <div className="bg-white border rounded px-3 py-2 mb-4 d-flex flex-wrap gap-3 small">
           {currencyRates.map((r) => (
@@ -153,7 +153,7 @@ export const CalculatorPage: React.FC = () => {
       )}
 
       <div className="row g-4">
-        {/* Ввод параметров */}
+        {/* Форма с параметрами расчёта */}
         <div className="col-lg-6">
           <div className="card shadow-sm border-0 p-4">
             <h5 className="fw-bold mb-3">Параметры автомобиля</h5>
@@ -276,7 +276,7 @@ export const CalculatorPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Итоговая смета */}
+        {/* Итоговый расчёт справа */}
         <div className="col-lg-6">
           <div className="card shadow-sm border-0 p-4">
             <h5 className="fw-bold mb-3">Постатейная смета расходов</h5>

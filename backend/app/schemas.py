@@ -10,7 +10,7 @@ SelectionMode = Literal["wizard", "weights"]
 ScenarioCode = Literal["city", "family", "highway", "crossover", "eco"]
 
 
-# --- Пользователи и авторизация ---
+# Схемы для пользователей и входа
 
 class UserCreate(BaseModel):
     email: str = Field(min_length=5, max_length=120)
@@ -60,7 +60,7 @@ class TokenResponse(BaseModel):
     user: UserOut
 
 
-# --- Калькулятор стоимости «под ключ» ---
+# Схемы для калькулятора «под ключ»
 
 class PriceBreakdown(BaseModel):
     car_price_rub: float
@@ -111,7 +111,7 @@ class SavedCalculationOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# --- Каталог автомобилей ---
+# Схемы для каталога машин
 
 class CarPhotoItem(BaseModel):
     url: str
@@ -161,7 +161,7 @@ class CarOut(CarBase):
     model_config = {"from_attributes": True}
 
 
-# --- Двухрежимный подбор по требованиям пользователя ---
+# Схемы для подбора авто (два режима)
 
 class SelectionInput(BaseModel):
     mode: SelectionMode = "wizard"  # wizard | weights
@@ -186,7 +186,7 @@ class MatchedCarOut(BaseModel):
     reasons: list[str]
 
 
-# --- Заявки клиентов ---
+# Схемы для заявок клиентов
 
 class SelectionRequestCreate(BaseModel):
     request_type: RequestType = "import"  # import | inspection_rf
@@ -230,7 +230,7 @@ class SelectionRequestOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# --- Тарифы администратора ---
+# Схемы для тарифов в админке
 
 class TariffSettingOut(BaseModel):
     id: int

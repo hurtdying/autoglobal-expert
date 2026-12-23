@@ -64,11 +64,11 @@ def list_cars(
     calc = TurnkeyCalculator(db)
     cars_out = [calc.to_car_out(car) for car in rows]
 
-    # Фильтр по итоговому бюджету «под ключ» в рублях
+    # Фильтрую уже по итоговой цене «под ключ» в рублях
     if budget_max is not None and budget_max > 0:
         cars_out = [c for c in cars_out if c.turnkey_price_rub <= budget_max]
 
-    # Сортировка результатов
+    # Сортирую выдачу по выбранному полю
     if sort_by == "price_asc":
         cars_out.sort(key=lambda c: c.turnkey_price_rub)
     elif sort_by == "price_desc":

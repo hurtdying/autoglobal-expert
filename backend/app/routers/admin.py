@@ -102,7 +102,7 @@ def admin_update_car(
     car = db.query(Car).filter(Car.id == car_id).first()
     if not car:
         raise HTTPException(status_code=404, detail="Автомобиль не найден")
-    # exclude_unset=True сохраняет gallery и другие поля, не переданные формой
+    # Использую exclude_unset=True, чтобы не затереть галерею и поля, которых нет в форме
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(car, field, value)
     db.commit()

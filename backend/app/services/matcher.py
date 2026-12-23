@@ -37,9 +37,9 @@ SCENARIO_PRESETS: dict[str, dict] = {
 
 class UserRequirementsMatcher:
     """
-    Двухрежимный алгоритм подбора и ранжирования автомобилей (индекс соответствия 0–100%).
-    Режим 1 (wizard): веса и предпочтения формируются по выбранному жизненному сценарию.
-    Режим 2 (weights): пользователь вручную задаёт веса критериев от 1 до 5.
+    Мой алгоритм подбора машин в двух режимах (считаю совпадение от 0 до 100%).
+    В режиме wizard веса ставлю сам по выбранному сценарию,
+    а в режиме weights пользователь крутит важность критериев вручную от 1 до 5.
     """
 
     def rank_cars(self, cars: list[CarOut], params: SelectionInput) -> list[MatchedCarOut]:
@@ -60,7 +60,7 @@ class UserRequirementsMatcher:
         budget = max(1.0, float(params.budget_rub))
 
         for car in cars:
-            # Жёсткие ограничения пользователя
+            # Сначала проверяю жёсткие фильтры пользователя
             if not params.allow_right_hand and car.steering_wheel == "Правый":
                 continue
             if car.year < params.min_year:
@@ -71,13 +71,13 @@ class UserRequirementsMatcher:
                 continue
             if params.engine_types and car.engine_type not in params.engine_types:
                 continue
-            # Отсекаем варианты дороже бюджета более чем на 25%
+            # Если машина дороже бюджета больше чем на 25%, сразу её отсекаю
             if car.turnkey_price_rub > budget * 1.25:
                 continue
 
             reasons: list[str] = []
 
-            # 1. Оценка соответствия бюджету (0..1)
+            # 1. Считаю балл за попадание в бюджет (от 0 до 1)
             if car.turnkey_price_rub <= budget:
                 saving = round((budget - car.turnkey_price_rub) / 1000)
                 q_price = 1.0
@@ -90,17 +90,17 @@ class UserRequirementsMatcher:
                 over_ratio = (car.turnkey_price_rub - budget) / (budget * 0.25)
                 q_price = max(0.15, 1.0 - over_ratio * 0.85)
 
-            # 2. Оценка года выпуска (нормализация 2017..2026)
+            # 2. Считаю балл за год выпуска (привожу к шкале 2017..2026)
             q_year = min(1.0, max(0.0, (car.year - 2017) / 9.0))
             if car.year >= 2022:
                 reasons.append(f"Свежий {car.year} год выпуска")
 
-            # 3. Оценка пробега (меньше пробег -> выше балл, 0..160 000 км)
+            # 3. Считаю балл за пробег (чем меньше пробег, тем выше оценка)
             q_mileage = min(1.0, max(0.05, 1.0 - (car.mileage_km / 160000.0)))
             if car.mileage_km <= 45000:
                 reasons.append(f"Малый подтверждённый пробег ({car.mileage_km:,} км)".replace(",", " "))
 
-            # 4. Оценка силового агрегата и попадания в сценарий (бонус сценария только в режиме wizard)
+            # 4. Оцениваю двигатель и сценарий (бонус за сценарий даю только в режиме wizard)
             q_power = min(1.0, max(0.2, (car.power_hp - 80) / 170.0))
             if params.mode == "wizard":
                 scenario_bonus = 0.0
@@ -120,7 +120,7 @@ class UserRequirementsMatcher:
 
                 q_power = min(1.0, q_power * 0.75 + scenario_bonus)
 
-            # 5. Оценка срока поставки
+            # 5. Оцениваю срок доставки
             if car.delivery_days <= params.max_delivery_days:
                 q_delivery = min(1.0, max(0.4, 1.0 - (car.delivery_days / 90.0) * 0.5))
                 if car.country == "Russia":

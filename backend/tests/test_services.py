@@ -130,7 +130,7 @@ class TestTurnkeyCalculator(unittest.TestCase):
 
     def test_age_duty_brackets(self):
         eur = DEFAULT_TARIFFS["rate_eur"][1]
-        # Younger than 3 years: max(48%, 3.5 EUR/cc)
+        # Машина младше 3 лет: беру максимум из 48% и 3.5 евро за см3
         bd_new = self.calc.calculate(
             CalculatorInput(
                 country="Korea",
@@ -144,7 +144,7 @@ class TestTurnkeyCalculator(unittest.TestCase):
         )
         self.assertEqual(bd_new.customs_duty_rub, round(max(1_000_000 * 0.48, 1500 * 3.5 * eur)))
 
-        # 3..5 years inclusive: 1.7 EUR/cc for 1500 cc
+        # От 3 до 5 лет включительно: 1.7 евро за см3 для 1500 кубиков
         bd_mid = self.calc.calculate(
             CalculatorInput(
                 country="Korea",
@@ -158,7 +158,7 @@ class TestTurnkeyCalculator(unittest.TestCase):
         )
         self.assertEqual(bd_mid.customs_duty_rub, round(1500 * 1.7 * eur))
 
-        # Older than 5 years: 3.2 EUR/cc for 1500 cc
+        # Старше 5 лет: 3.2 евро за см3 для 1500 кубиков
         bd_old = self.calc.calculate(
             CalculatorInput(
                 country="Korea",

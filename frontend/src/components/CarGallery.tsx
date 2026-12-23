@@ -86,7 +86,7 @@ export const CarGallery: React.FC<CarGalleryProps> = ({
 
   return (
     <div>
-      {/* Основная сцена фотогалереи */}
+      {/* Главное фото машины */}
       <div
         className="car-gallery-main position-relative"
         onClick={() => items.length > 0 && setLightboxOpen(true)}
@@ -165,7 +165,7 @@ export const CarGallery: React.FC<CarGalleryProps> = ({
         )}
       </div>
 
-      {/* Аукционная лента миниатюр со всех сторон и салона */}
+      {/* Лента миниатюр под фото, сделал по примеру аукционов */}
       {items.length > 1 && (
         <div
           className={`car-gallery-thumbs ${
@@ -205,7 +205,7 @@ export const CarGallery: React.FC<CarGalleryProps> = ({
         </div>
       )}
 
-      {/* Полноэкранный просмотр (Lightbox) */}
+      {/* Просмотр фото на весь экран */}
       {lightboxOpen && current && (
         <div
           className="car-lightbox-backdrop"

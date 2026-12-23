@@ -31,7 +31,7 @@ def sync_cbr_rates(
     db: Session = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
-    """Загружает актуальные курсы валют ЦБ РФ (USD, EUR, JPY, KRW, CNY)."""
+    """Подтягиваю свежие курсы валют с сайта ЦБ РФ (USD, EUR, JPY, KRW, CNY)."""
     try:
         resp = httpx.get("https://www.cbr-xml-daily.ru/daily_json.js", timeout=8.0)
         resp.raise_for_status()

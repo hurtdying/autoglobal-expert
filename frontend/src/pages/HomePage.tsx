@@ -32,7 +32,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <div>
-      {/* Главный баннер */}
+      {/* Первый экран (баннер) */}
       <section className="bg-dark text-white py-5 border-bottom border-secondary">
         <div className="container py-2">
           <div className="row align-items-center g-4">
@@ -95,7 +95,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Направления рынков */}
+      {/* Карточки по рынкам (странам) */}
       <section className="container py-4">
         <h4 className="fw-bold mb-3">Доступные рынки подбора</h4>
         <div className="row g-3">
@@ -116,7 +116,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Актуальные предложения */}
+      {/* Блок с популярными машинами */}
       <section className="container py-4">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h4 className="fw-bold mb-0">Популярные предложения по 5 рынкам</h4>

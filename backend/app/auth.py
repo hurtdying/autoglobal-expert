@@ -13,13 +13,13 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str) -> str:
-    """Хеширует пароль с помощью алгоритма bcrypt."""
+    """Хеширую пароль через bcrypt, чтобы не хранить его в открытом виде."""
     salt = bcrypt.gensalt()
     return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
-    """Проверяет введённый пароль по хешу из базы данных."""
+    """Проверяю, совпадает ли введённый пароль с хешем из базы."""
     try:
         return bcrypt.checkpw(
             plain_password.encode("utf-8"),
@@ -30,7 +30,7 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 
 def create_access_token(user_id: int, role: str) -> str:
-    """Создаёт подписанный JWT-токен для авторизованного пользователя."""
+    """Собираю JWT-токен для вошедшего пользователя."""
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
@@ -46,7 +46,7 @@ def get_optional_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User | None:
-    """Возвращает пользователя по токену, если токен передан, иначе None."""
+    """Если токен пришёл — достаю по нему пользователя, иначе возвращаю None."""
     if not credentials:
         return None
     try:
@@ -64,7 +64,7 @@ def get_optional_user(
 def get_current_user(
     user: User | None = Depends(get_optional_user),
 ) -> User:
-    """Обязательная проверка авторизации пользователя."""
+    """Тут обязательно требую авторизацию, без токена не пускаю."""
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -76,7 +76,7 @@ def get_current_user(
 def get_current_admin(
     user: User = Depends(get_current_user),
 ) -> User:
-    """Проверка прав администратора / менеджера."""
+    """Проверяю, что у пользователя роль админа."""
     if user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

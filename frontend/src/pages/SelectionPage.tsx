@@ -159,7 +159,7 @@ export const SelectionPage: React.FC = () => {
       </p>
 
       <div className="row g-4">
-        {/* Левая панель настроек требований */}
+        {/* Слева настройки подбора */}
         <div className="col-lg-4">
           <div className="card shadow-sm border-0 p-3">
             <div className="btn-group w-100 mb-3" role="group">
@@ -441,7 +441,7 @@ export const SelectionPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Правая часть: ранжированная выдача */}
+        {/* Справа вывожу подобранные варианты по рейтингу */}
         <div className="col-lg-8">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5 className="fw-bold mb-0">

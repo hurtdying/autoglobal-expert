@@ -26,9 +26,9 @@ DEFAULT_TARIFFS: dict[str, tuple[str, float, str]] = {
 
 class TurnkeyCalculator:
     """
-    Класс расчёта полной стоимости автомобиля «под ключ» в РФ.
-    Учитывает курсы валют, возрастные коридоры пошлин, порог мощности 160 л.с.
-    для утилизационного сбора, доставку, оформление СБКТС/ЭПТС и ремонт.
+    Здесь считаю полную цену машины «под ключ» в РФ.
+    Беру курсы валют, таможню по возрасту, утильсбор (с порогом 160 л.с.),
+    доставку, СБКТС/ЭПТС и ремонт.
     """
 
     def __init__(self, db: Session) -> None:
@@ -40,7 +40,7 @@ class TurnkeyCalculator:
             self.tariffs[row.key] = row.value
 
     def convert_to_rub(self, amount: float, currency: str) -> tuple[float, float]:
-        """Переводит стоимость лота в рубли и возвращает (сумма_в_рублях, курс_за_1_ед)."""
+        """Перевожу цену машины в рубли и возвращаю сумму вместе с курсом за 1 единицу."""
         if amount < 0:
             raise ValueError("Стоимость не может быть отрицательной")
         cur = currency.upper()
@@ -63,22 +63,22 @@ class TurnkeyCalculator:
     def _calc_customs_duty_rub(
         self, car_price_rub: float, age_years: int, engine_type: str, volume_cc: int
     ) -> float:
-        """Расчёт таможенной пошлины в зависимости от возраста и объёма двигателя."""
+        """Считаю таможенную пошлину по возрасту машины и объёму двигателя."""
         eur_rate = self.tariffs["rate_eur"]
 
-        # Для электромобилей пошлина составляет 15% от таможенной стоимости
+        # Для электричек просто беру 15% от стоимости
         if engine_type == "Электро":
             return round(car_price_rub * 0.15)
 
         vol = max(volume_cc, 1000)
         if age_years < 3:
-            # Авто младше 3 лет: 48% от стоимости, но не менее 3.5 евро/см3
+            # Если машина младше 3 лет — беру 48%, но не меньше 3.5 евро за кубик
             by_percent = car_price_rub * 0.48
             by_volume = vol * 3.5 * eur_rate
             return round(max(by_percent, by_volume))
 
         if 3 <= age_years <= 5:
-            # Проходной возраст 3–5 лет (наиболее выгодная ставка за см3)
+            # Проходной возраст 3–5 лет — тут самая выгодная ставка за см3
             if vol <= 1000:
                 eur_per_cc = 1.5
             elif vol <= 1500:
@@ -93,7 +93,7 @@ class TurnkeyCalculator:
                 eur_per_cc = 3.6
             return round(vol * eur_per_cc * eur_rate)
 
-        # Авто старше 5 лет
+        # Если машина старше 5 лет
         if vol <= 1000:
             eur_per_cc = 3.0
         elif vol <= 1500:
@@ -109,13 +109,13 @@ class TurnkeyCalculator:
         return round(vol * eur_per_cc * eur_rate)
 
     def calculate(self, data: CalculatorInput) -> PriceBreakdown:
-        """Выполняет постатейный расчёт итоговой цены «под ключ»."""
+        """Собираю всю итоговую смету по пунктам."""
         current_year = datetime.now().year
         age = max(0, current_year - data.year)
 
         car_price_rub, rate_used = self.convert_to_rub(data.price_original, data.currency)
 
-        # Если автомобиль уже находится на внутреннем рынке РФ
+        # Если машина уже в РФ, таможню и доставку из-за границы не считаю
         if data.country == "Russia":
             docs_fee = round(self.tariffs["rf_inspection_fee_rub"])
             repair_rub = round(max(0.0, data.repair_estimate_rub))
@@ -139,7 +139,7 @@ class TurnkeyCalculator:
             volume_cc=data.engine_volume_cc,
         )
 
-        # Проверка порога мощности 160 л.с. для утилизационного сбора
+        # Проверяю порог 160 л.с., чтобы выбрать льготный или коммерческий утильсбор
         if data.power_hp <= 160:
             if age < 3:
                 util_fee_rub = round(self.tariffs["util_under_160_new"])
@@ -184,7 +184,7 @@ class TurnkeyCalculator:
         )
 
     def to_car_out(self, car: Car) -> CarOut:
-        """Обогащает ORM-объект автомобиля расчётом стоимости «под ключ»."""
+        """Добавляю к модели машины готовую цену «под ключ» для выдачи в API."""
         breakdown = self.calculate(
             CalculatorInput(
                 country=car.country,

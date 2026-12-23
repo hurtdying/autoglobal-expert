@@ -14,7 +14,7 @@ _DEFAULT_CORS_ORIGINS = [
 
 
 class Settings:
-    """Настройки приложения (читаются из файла .env или переменных окружения)."""
+    """Мои настройки проекта — подгружаю их из .env или переменных окружения."""
 
     def __init__(self) -> None:
         env_path = Path(__file__).resolve().parent.parent / ".env"
