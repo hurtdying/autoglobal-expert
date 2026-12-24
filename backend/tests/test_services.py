@@ -291,12 +291,16 @@ class TestSchemasAndSpaSecurity(unittest.TestCase):
         )
         req_ok = SelectionRequestCreate(contact_name="Иван", contact_phone="89001112233")
         self.assertEqual(req_ok.contact_phone, "89001112233")
+        self.assertEqual(
+            SelectionRequestCreate(contact_name="Иван", contact_phone="+7 (472) 211-22-33").contact_phone,
+            "+7 (472) 211-22-33",
+        )
 
-        for bad_phone in ("12345", "1234567890123456", "+7abc1234567", ""):
+        for bad_phone in ("123213123123123", "+7 (123) 213-12-31", "12345", "+7abc1234567", ""):
             with self.assertRaises(ValidationError):
                 SelectionRequestCreate(contact_name="Иван", contact_phone=bad_phone)
         with self.assertRaises(ValidationError):
-            UserCreate(email="a@b.ru", full_name="Иван", phone="1234567890123456", password="user123")
+            UserCreate(email="a@b.ru", full_name="Иван", phone="123213123123123", password="user123")
         with self.assertRaises(ValidationError):
             SelectionRequestUpdate(contact_phone="123456789")
 

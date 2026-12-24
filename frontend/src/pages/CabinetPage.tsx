@@ -336,7 +336,7 @@ export const CabinetPage: React.FC = () => {
                                 <input
                                   type="tel"
                                   className="form-control form-control-sm"
-                                  maxLength={20}
+                                  maxLength={18}
                                   pattern={PHONE_PATTERN}
                                   title={PHONE_TITLE}
                                   required
@@ -496,7 +496,7 @@ export const CabinetPage: React.FC = () => {
                     type="tel"
                     className="form-control form-control-sm"
                     placeholder="+7 (900) 000-00-00"
-                    maxLength={20}
+                    maxLength={18}
                     pattern={PHONE_PATTERN}
                     title={PHONE_TITLE}
                     required

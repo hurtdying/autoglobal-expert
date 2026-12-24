@@ -424,7 +424,7 @@ export const SelectionPage: React.FC = () => {
                         type="tel"
                         className="form-control form-control-sm"
                         placeholder="Телефон (+7 900 000-00-00)"
-                        maxLength={20}
+                        maxLength={18}
                         pattern={PHONE_PATTERN}
                         title={PHONE_TITLE}
                         required

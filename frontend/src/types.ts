@@ -162,28 +162,27 @@ export const MAX_BUDGET_RUB = 500_000_000;
 export const MAX_REPAIR_RUB = 50_000_000;
 export const MAX_MILEAGE_KM = 2_000_000;
 
-export const PHONE_PATTERN = '^\\+?[\\d\\s\\-()]{10,20}$';
+export const PHONE_PATTERN =
+  '^(?:\\+7|8)[\\s\\-]?\\(?[3489]\\d{2}\\)?[\\s\\-]?\\d{3}[\\s\\-]?\\d{2}[\\s\\-]?\\d{2}$';
 export const PHONE_TITLE =
-  'Введите номер телефона (10–15 цифр, например +7 (900) 000-00-00)';
+  'Введите российский номер телефона, например +7 (900) 000-00-00';
 export const EMAIL_PATTERN = '^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$';
 export const PASSWORD_PATTERN = '^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\\d)\\S{6,64}$';
 
 export function sanitizePhoneInput(raw: string): string {
-  let out = '';
-  let digits = 0;
-  for (let i = 0; i < raw.length && out.length < 20; i++) {
-    const ch = raw[i];
-    if (ch >= '0' && ch <= '9') {
-      if (digits >= 15) continue;
-      digits++;
-      out += ch;
-    } else if (ch === '+' && out.length === 0) {
-      out += ch;
-    } else if (ch === ' ' || ch === '-' || ch === '(' || ch === ')') {
-      out += ch;
-    }
+  let d = raw.replace(/\D/g, '');
+  if (!d) return '';
+  if (d[0] === '8') {
+    d = '7' + d.slice(1);
+  } else if (d[0] !== '7') {
+    d = '7' + d;
   }
-  return out;
+  d = d.slice(0, 11);
+  if (d.length === 1) return '+7';
+  if (d.length <= 4) return `+7 (${d.slice(1)}`;
+  if (d.length <= 7) return `+7 (${d.slice(1, 4)}) ${d.slice(4)}`;
+  if (d.length <= 9) return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7)}`;
+  return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9, 11)}`;
 }
 
 export function clampNumber(raw: string, max: number, min = 0): number {

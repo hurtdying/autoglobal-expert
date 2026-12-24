@@ -11,7 +11,9 @@ SelectionMode = Literal["wizard", "weights"]
 ScenarioCode = Literal["city", "family", "highway", "crossover", "eco"]
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
-PHONE_CHARS_RE = re.compile(r"^\+?[\d\s\-()]{10,20}$")
+RU_PHONE_RE = re.compile(
+    r"^(?:\+7|8)[\s\-]?\(?[3489]\d{2}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$"
+)
 PASSWORD_RE = re.compile(r"^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\d)\S{6,64}$")
 
 MAX_PRICE_BY_CURRENCY: dict[str, int] = {
@@ -32,13 +34,8 @@ def _validate_phone(v: str, *, required: bool) -> str:
         if required:
             raise ValueError("Укажите номер телефона")
         return ""
-    if not PHONE_CHARS_RE.match(s):
-        raise ValueError(
-            "Некорректный формат телефона (допустимы +, цифры, пробелы, дефисы и скобки, до 20 символов)"
-        )
-    digits = re.sub(r"\D", "", s)
-    if not (10 <= len(digits) <= 15):
-        raise ValueError("Номер телефона должен содержать от 10 до 15 цифр")
+    if not RU_PHONE_RE.match(s):
+        raise ValueError("Введите российский номер телефона в формате +7 (900) 000-00-00")
     return s
 
 
@@ -53,7 +50,7 @@ def _validate_price_for_currency(price: float, currency: str) -> None:
 class UserCreate(BaseModel):
     email: str = Field(min_length=5, max_length=120)
     full_name: str = Field(min_length=1, max_length=120)
-    phone: str = Field(default="", max_length=20)
+    phone: str = Field(default="", max_length=18)
     password: str = Field(min_length=6, max_length=64)
 
     @field_validator("email")
@@ -250,7 +247,7 @@ class MatchedCarOut(BaseModel):
 class SelectionRequestCreate(BaseModel):
     request_type: RequestType = "import"  # import | inspection_rf
     contact_name: str = Field(min_length=1, max_length=120)
-    contact_phone: str = Field(min_length=10, max_length=20)
+    contact_phone: str = Field(min_length=11, max_length=18)
     city_rf: str = "Белгород"
     car_id: int | None = None
     target_car_text: str = ""
@@ -273,7 +270,7 @@ class SelectionRequestCreate(BaseModel):
 
 class SelectionRequestUpdate(BaseModel):
     request_type: RequestType = "import"  # import | inspection_rf
-    contact_phone: str = Field(min_length=10, max_length=20)
+    contact_phone: str = Field(min_length=11, max_length=18)
     city_rf: str = "Белгород"
     target_car_text: str = ""
     budget_rub: float = Field(default=0.0, ge=0, le=MAX_BUDGET_RUB)
