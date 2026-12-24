@@ -15,33 +15,6 @@
 - **Backend:** Python 3.11+, FastAPI, SQLAlchemy ORM, Pydantic, JWT, PostgreSQL 15+
 - **Frontend:** React 18, TypeScript, Vite, Bootstrap 5, Axios, React Router
 
-## Структура
-
-- `backend/` — API на FastAPI, модели БД, сервисы (`calculator.py`, `matcher.py`), сидинг, тесты
-- `frontend/` — SPA на React + Vite, локальные фотографии автомобилей (`frontend/public/car-photos/`)
-- `start_site.bat` — запуск собранной версии (`http://127.0.0.1:8000`)
-- `start_dev.bat` — запуск в режиме разработки (FastAPI `:8000` + Vite `:5173`)
-- `stop_site.bat` — остановка локального PostgreSQL
-
-## Быстрый запуск
-
-1. Создайте базу данных PostgreSQL с именем `autoselect_db`.
-2. Скопируйте `backend/.env.example` в `backend/.env` и укажите `DATABASE_URL` и `JWT_SECRET`.
-3. Установите зависимости бэкенда:
-   ```powershell
-   cd backend
-   python -m venv .venv
-   .venv\Scripts\pip install -r requirements.txt
-   ```
-4. Установите зависимости и соберите фронтенд:
-   ```powershell
-   cd frontend
-   npm install
-   npm run build
-   ```
-5. Запустите `start_site.bat` (приложение откроется на `http://127.0.0.1:8000`, Swagger API — на `http://127.0.0.1:8000/docs`).
-   Для разработки используйте `start_dev.bat` (FastAPI на `:8000`, Vite на `:5173`).
-
 ## Демо-аккаунты
 
 Создаются автоматически при первом запуске (`backend/app/seed.py`):
