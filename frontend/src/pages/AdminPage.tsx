@@ -95,6 +95,18 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const handleDeleteRequest = async (id: number) => {
+    if (!window.confirm(`Удалить заявку №${id}?`)) return;
+    try {
+      await api.delete(`/admin/requests/${id}`);
+      setRequests((prev) => prev.filter((r) => r.id !== id));
+      refreshStats();
+      showToast(`Заявка №${id} удалена`);
+    } catch (err: any) {
+      showToast(getApiErrorMessage(err, `Не удалось удалить заявку №${id}`), true);
+    }
+  };
+
   const handleCreateCar = async (payload: CarPayload): Promise<boolean> => {
     try {
       const res = await api.post<Car>('/admin/cars', payload);
@@ -226,7 +238,11 @@ export const AdminPage: React.FC = () => {
       </ul>
 
       {tab === 'requests' && (
-        <AdminRequestsTab requests={requests} onSave={handleUpdateRequest} />
+        <AdminRequestsTab
+          requests={requests}
+          onSave={handleUpdateRequest}
+          onDelete={handleDeleteRequest}
+        />
       )}
 
       {tab === 'cars' && (

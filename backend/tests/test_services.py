@@ -13,7 +13,7 @@ if str(BACKEND_DIR) not in sys.path:
 from app.config import normalize_database_url  # noqa: E402
 from app.main import FRONTEND_DIST, serve_react_spa  # noqa: E402
 from app.models import Car, SelectionRequest, TariffSetting, User  # noqa: E402
-from app.routers.admin import admin_update_car  # noqa: E402
+from app.routers.admin import admin_delete_request, admin_update_car  # noqa: E402
 from app.routers.cabinet import delete_my_request, update_my_request  # noqa: E402
 from app.schemas import (  # noqa: E402
     CalculatorInput,
@@ -535,6 +535,23 @@ class TestCabinetRequests(unittest.TestCase):
         with self.assertRaises(HTTPException) as ctx_missing:
             delete_my_request(req_id=999, current_user=self._make_user(), db=missing_db)
         self.assertEqual(ctx_missing.exception.status_code, 404)
+
+    def test_admin_delete_request_succeeds(self):
+        req = self._make_request(status="in_progress")
+        db = _RequestFakeDB(req)
+
+        res = admin_delete_request(req_id=12, db=db, _admin=None)
+
+        self.assertEqual(res, {"deleted": True, "id": 12})
+        self.assertIs(db.deleted, req)
+        self.assertTrue(db.committed)
+
+    def test_admin_delete_missing_request_raises_404(self):
+        missing_db = _RequestFakeDB(None)
+        with self.assertRaises(HTTPException) as ctx:
+            admin_delete_request(req_id=999, db=missing_db, _admin=None)
+        self.assertEqual(ctx.exception.status_code, 404)
+        self.assertFalse(missing_db.committed)
 
 
 if __name__ == "__main__":

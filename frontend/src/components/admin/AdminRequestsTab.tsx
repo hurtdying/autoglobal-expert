@@ -4,9 +4,14 @@ import { formatRub, SelectionRequestItem, STATUS_LABELS } from '../../types';
 interface AdminRequestsTabProps {
   requests: SelectionRequestItem[];
   onSave: (id: number, status: string, comment: string) => void;
+  onDelete: (id: number) => void;
 }
 
-export const AdminRequestsTab: React.FC<AdminRequestsTabProps> = ({ requests, onSave }) => {
+export const AdminRequestsTab: React.FC<AdminRequestsTabProps> = ({
+  requests,
+  onSave,
+  onDelete,
+}) => {
   if (requests.length === 0) {
     return <div className="alert alert-secondary">Заявок пока нет.</div>;
   }
@@ -14,7 +19,7 @@ export const AdminRequestsTab: React.FC<AdminRequestsTabProps> = ({ requests, on
   return (
     <div className="d-flex flex-column gap-3">
       {requests.map((req) => (
-        <RequestRowEditor key={req.id} req={req} onSave={onSave} />
+        <RequestRowEditor key={req.id} req={req} onSave={onSave} onDelete={onDelete} />
       ))}
     </div>
   );
@@ -23,7 +28,8 @@ export const AdminRequestsTab: React.FC<AdminRequestsTabProps> = ({ requests, on
 const RequestRowEditor: React.FC<{
   req: SelectionRequestItem;
   onSave: (id: number, status: string, comment: string) => void;
-}> = ({ req, onSave }) => {
+  onDelete: (id: number) => void;
+}> = ({ req, onSave, onDelete }) => {
   const [status, setStatus] = useState(req.status);
   const [comment, setComment] = useState(req.manager_comment || '');
   const badgeInfo = STATUS_LABELS[req.status] || { text: req.status, badge: 'bg-secondary' };
@@ -81,6 +87,15 @@ const RequestRowEditor: React.FC<{
                   className="btn btn-success"
                 >
                   Сохранить
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(req.id)}
+                  className="btn btn-outline-danger"
+                  title="Удалить заявку"
+                  aria-label="Удалить заявку"
+                >
+                  <i className="bi bi-trash" />
                 </button>
               </div>
             </div>

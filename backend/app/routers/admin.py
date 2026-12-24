@@ -166,3 +166,17 @@ def admin_update_request_status(
     db.commit()
     db.refresh(row)
     return SelectionRequestOut.model_validate(row)
+
+
+@router.delete("/requests/{req_id}")
+def admin_delete_request(
+    req_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_current_admin),
+):
+    row = db.query(SelectionRequest).filter(SelectionRequest.id == req_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Заявка не найдена")
+    db.delete(row)
+    db.commit()
+    return {"deleted": True, "id": req_id}
