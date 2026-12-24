@@ -9,6 +9,9 @@ import {
   formatNumber,
   formatOriginalPrice,
   formatRub,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  sanitizePhoneInput,
 } from '../types';
 
 export const CarDetailPage: React.FC = () => {
@@ -289,12 +292,15 @@ export const CarDetailPage: React.FC = () => {
                 <div className="mb-2">
                   <label className="form-label small mb-1">Телефон для связи</label>
                   <input
-                    type="text"
+                    type="tel"
                     className="form-control form-control-sm"
                     placeholder="+7 (900) 000-00-00"
+                    maxLength={20}
+                    pattern={PHONE_PATTERN}
+                    title={PHONE_TITLE}
                     required
                     value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
+                    onChange={(e) => setContactPhone(sanitizePhoneInput(e.target.value))}
                   />
                 </div>
                 <div className="mb-2">

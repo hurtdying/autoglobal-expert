@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api';
 import { CarCard } from '../components/CarCard';
-import { Car, COUNTRY_LABELS } from '../types';
+import { Car, COUNTRY_LABELS, MAX_BUDGET_RUB, MAX_MILEAGE_KM } from '../types';
 
 interface FiltersMeta {
   brands: string[];
@@ -273,8 +273,14 @@ export const CatalogPage: React.FC = () => {
               type="number"
               className="form-control form-control-sm"
               placeholder="60000"
+              min={0}
+              max={MAX_MILEAGE_KM}
               value={mileageMax}
-              onChange={(e) => setMileageMax(e.target.value)}
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (raw === '') setMileageMax('');
+                else setMileageMax(String(Math.min(MAX_MILEAGE_KM, Math.max(0, Number(raw) || 0))));
+              }}
             />
           </div>
 
@@ -284,9 +290,15 @@ export const CatalogPage: React.FC = () => {
               type="number"
               className="form-control form-control-sm"
               placeholder="3000000"
+              min={0}
+              max={MAX_BUDGET_RUB}
               step={50000}
               value={budgetMax}
-              onChange={(e) => setBudgetMax(e.target.value)}
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (raw === '') setBudgetMax('');
+                else setBudgetMax(String(Math.min(MAX_BUDGET_RUB, Math.max(0, Number(raw) || 0))));
+              }}
             />
           </div>
         </div>

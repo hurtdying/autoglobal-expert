@@ -273,9 +273,73 @@ class TestSchemasAndSpaSecurity(unittest.TestCase):
         with self.assertRaises(ValidationError):
             TariffSettingUpdate(value=0)
         with self.assertRaises(ValidationError):
-            UserCreate(email="not-an-email", full_name="Test", password="secret")
+            UserCreate(email="not-an-email", full_name="Test", password="secret1")
         with self.assertRaises(ValidationError):
             SelectionRequestCreate(contact_name="   ", contact_phone="+79001112233")
+
+    def test_phone_email_password_and_numeric_limits(self):
+        # Телефон: валидные форматы и пустой при регистрации
+        u_ok = UserCreate(
+            email="user.one@sub.example.ru",
+            full_name="Иван",
+            phone="+7 (900) 111-22-33",
+            password="user123",
+        )
+        self.assertEqual(u_ok.phone, "+7 (900) 111-22-33")
+        self.assertEqual(
+            UserCreate(email="a@b.ru", full_name="Иван", phone="", password="user123").phone, ""
+        )
+        req_ok = SelectionRequestCreate(contact_name="Иван", contact_phone="89001112233")
+        self.assertEqual(req_ok.contact_phone, "89001112233")
+
+        for bad_phone in ("12345", "1234567890123456", "+7abc1234567", ""):
+            with self.assertRaises(ValidationError):
+                SelectionRequestCreate(contact_name="Иван", contact_phone=bad_phone)
+        with self.assertRaises(ValidationError):
+            UserCreate(email="a@b.ru", full_name="Иван", phone="1234567890123456", password="user123")
+        with self.assertRaises(ValidationError):
+            SelectionRequestUpdate(contact_phone="123456789")
+
+        # Email: пробелы, двойная точка и цифровой TLD
+        for bad_email in ("a b@example.ru", "a..b@example.ru", "a@example.123"):
+            with self.assertRaises(ValidationError):
+                UserCreate(email=bad_email, full_name="Иван", password="user123")
+
+        # Пароль: <6, только буквы, только цифры, пробел, >64
+        for bad_pwd in ("ab123", "abcdef", "123456", "abc 123", "a1" * 33):
+            with self.assertRaises(ValidationError):
+                UserCreate(email="a@b.ru", full_name="Иван", password=bad_pwd)
+
+        # Верхние границы цены, бюджета, ремонта и пробега
+        self.assertEqual(
+            CalculatorInput(country="Korea", currency="KRW", price_original=219_900_000).price_original,
+            219_900_000,
+        )
+        with self.assertRaises(ValidationError):
+            CalculatorInput(country="USA", currency="USD", price_original=2_000_001)
+        with self.assertRaises(ValidationError):
+            CalculatorInput(country="Korea", currency="KRW", price_original=1_000_000_001)
+        with self.assertRaises(ValidationError):
+            CalculatorInput(repair_estimate_rub=50_000_001)
+        with self.assertRaises(ValidationError):
+            SelectionInput(budget_rub=500_000_001)
+        with self.assertRaises(ValidationError):
+            SelectionRequestCreate(contact_name="Иван", contact_phone="+79001112233", budget_rub=500_000_001)
+        with self.assertRaises(ValidationError):
+            CarBase(
+                brand="Kia",
+                model="K5",
+                year=2022,
+                country="Korea",
+                price_original=20_000_000,
+                currency="KRW",
+                mileage_km=2_000_001,
+                engine_type="Бензин",
+                power_hp=150,
+                transmission="АКПП",
+                drive_type="Передний",
+                body_type="Седан",
+            )
 
     def test_normalize_database_url(self):
         self.assertEqual(

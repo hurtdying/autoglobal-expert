@@ -4,7 +4,15 @@ import { Link } from 'react-router-dom';
 import api, { getApiErrorMessage } from '../api';
 import { CarCard } from '../components/CarCard';
 import { useAppContext } from '../context/AppContext';
-import { COUNTRY_LABELS, formatNumber, formatRub, MatchedCar } from '../types';
+import {
+  COUNTRY_LABELS,
+  formatNumber,
+  formatRub,
+  MatchedCar,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  sanitizePhoneInput,
+} from '../types';
 
 const BUDGET_SLIDER_MIN = 1_000_000;
 const BUDGET_SLIDER_MAX = 30_000_000;
@@ -413,12 +421,15 @@ export const SelectionPage: React.FC = () => {
                     </div>
                     <div className="mb-2">
                       <input
-                        type="text"
+                        type="tel"
                         className="form-control form-control-sm"
-                        placeholder="Телефон"
+                        placeholder="Телефон (+7 900 000-00-00)"
+                        maxLength={20}
+                        pattern={PHONE_PATTERN}
+                        title={PHONE_TITLE}
                         required
                         value={contactPhone}
-                        onChange={(e) => setContactPhone(e.target.value)}
+                        onChange={(e) => setContactPhone(sanitizePhoneInput(e.target.value))}
                       />
                     </div>
                     <div className="mb-2">

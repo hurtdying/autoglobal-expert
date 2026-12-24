@@ -4,9 +4,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import api, { getApiErrorMessage } from '../api';
 import { useAppContext } from '../context/AppContext';
 import {
+  clampNumber,
   COUNTRY_LABELS,
   formatOriginalPrice,
   formatRub,
+  MAX_PRICE_BY_CURRENCY,
+  MAX_REPAIR_RUB,
   PriceBreakdown,
   TariffSetting,
 } from '../types';
@@ -65,8 +68,13 @@ export const CalculatorPage: React.FC = () => {
 
   useEffect(() => {
     const controller = new AbortController();
+    const maxPrice = MAX_PRICE_BY_CURRENCY[currency] ?? 200_000_000;
     if (!Number.isFinite(priceOriginal) || priceOriginal <= 0) {
       setCalcError('Укажите положительную стоимость автомобиля.');
+      return;
+    }
+    if (priceOriginal > maxPrice) {
+      setCalcError(`Максимальная стоимость для ${currency}: ${formatOriginalPrice(maxPrice, currency)}.`);
       return;
     }
     if (!Number.isFinite(year) || year < 1990 || year > 2027) {
@@ -79,6 +87,10 @@ export const CalculatorPage: React.FC = () => {
     }
     if (!Number.isFinite(repairEstimateRub) || repairEstimateRub < 0) {
       setCalcError('Резерв на ремонт не может быть отрицательным.');
+      return;
+    }
+    if (repairEstimateRub > MAX_REPAIR_RUB) {
+      setCalcError(`Максимальный резерв на ремонт: ${formatRub(MAX_REPAIR_RUB)}.`);
       return;
     }
     setCalcError('');
@@ -195,7 +207,12 @@ export const CalculatorPage: React.FC = () => {
                 <select
                   className="form-select"
                   value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
+                  onChange={(e) => {
+                    const nextCur = e.target.value;
+                    setCurrency(nextCur);
+                    const nextMax = MAX_PRICE_BY_CURRENCY[nextCur] ?? 200_000_000;
+                    setPriceOriginal((prev) => Math.min(prev, nextMax));
+                  }}
                 >
                   <option value="JPY">JPY (Японская иена)</option>
                   <option value="KRW">KRW (Корейская вона)</option>
@@ -213,8 +230,13 @@ export const CalculatorPage: React.FC = () => {
                   type="number"
                   className="form-control"
                   min={1}
+                  max={MAX_PRICE_BY_CURRENCY[currency] ?? 200_000_000}
                   value={priceOriginal}
-                  onChange={(e) => setPriceOriginal(Number(e.target.value))}
+                  onChange={(e) =>
+                    setPriceOriginal(
+                      clampNumber(e.target.value, MAX_PRICE_BY_CURRENCY[currency] ?? 200_000_000)
+                    )
+                  }
                 />
               </div>
 
@@ -251,9 +273,10 @@ export const CalculatorPage: React.FC = () => {
                   className="form-control"
                   disabled={engineType === 'Электро'}
                   min={0}
+                  max={12000}
                   step={100}
                   value={engineType === 'Электро' ? 0 : engineVolumeCc}
-                  onChange={(e) => setEngineVolumeCc(Number(e.target.value))}
+                  onChange={(e) => setEngineVolumeCc(clampNumber(e.target.value, 12000))}
                 />
               </div>
 
@@ -277,9 +300,12 @@ export const CalculatorPage: React.FC = () => {
                   type="number"
                   className="form-control"
                   min={0}
+                  max={MAX_REPAIR_RUB}
                   step={10000}
                   value={repairEstimateRub}
-                  onChange={(e) => setRepairEstimateRub(Number(e.target.value))}
+                  onChange={(e) =>
+                    setRepairEstimateRub(clampNumber(e.target.value, MAX_REPAIR_RUB))
+                  }
                 />
               </div>
             </div>

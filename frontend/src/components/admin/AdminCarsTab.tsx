@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Car, COUNTRY_LABELS, formatOriginalPrice, formatRub } from '../../types';
+import {
+  Car,
+  clampNumber,
+  COUNTRY_LABELS,
+  formatOriginalPrice,
+  formatRub,
+  MAX_MILEAGE_KM,
+  MAX_PRICE_BY_CURRENCY,
+  MAX_REPAIR_RUB,
+} from '../../types';
 
 export interface CarPayload {
   brand: string;
@@ -203,7 +212,15 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                 <select
                   className="form-select form-select-sm"
                   value={form.currency}
-                  onChange={(e) => setField('currency', e.target.value)}
+                  onChange={(e) => {
+                    const nextCur = e.target.value;
+                    const nextMax = MAX_PRICE_BY_CURRENCY[nextCur] ?? 200_000_000;
+                    setForm((prev) => ({
+                      ...prev,
+                      currency: nextCur,
+                      price_original: Math.min(prev.price_original, nextMax),
+                    }));
+                  }}
                 >
                   <option value="KRW">KRW</option>
                   <option value="JPY">JPY</option>
@@ -218,9 +235,18 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                   type="number"
                   className="form-control form-control-sm"
                   min={1}
+                  max={MAX_PRICE_BY_CURRENCY[form.currency] ?? 200_000_000}
                   required
                   value={form.price_original}
-                  onChange={(e) => setField('price_original', Number(e.target.value))}
+                  onChange={(e) =>
+                    setField(
+                      'price_original',
+                      clampNumber(
+                        e.target.value,
+                        MAX_PRICE_BY_CURRENCY[form.currency] ?? 200_000_000
+                      )
+                    )
+                  }
                 />
               </div>
               <div className="col-6">
@@ -229,9 +255,12 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                   type="number"
                   className="form-control form-control-sm"
                   min={0}
+                  max={MAX_MILEAGE_KM}
                   required
                   value={form.mileage_km}
-                  onChange={(e) => setField('mileage_km', Number(e.target.value))}
+                  onChange={(e) =>
+                    setField('mileage_km', clampNumber(e.target.value, MAX_MILEAGE_KM))
+                  }
                 />
               </div>
               <div className="col-4">
@@ -363,9 +392,10 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                   type="number"
                   className="form-control form-control-sm"
                   min={0}
+                  max={MAX_REPAIR_RUB}
                   value={form.estimated_repair_rub}
                   onChange={(e) =>
-                    setField('estimated_repair_rub', Number(e.target.value))
+                    setField('estimated_repair_rub', clampNumber(e.target.value, MAX_REPAIR_RUB))
                   }
                 />
               </div>

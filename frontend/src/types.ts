@@ -149,3 +149,46 @@ export function formatOriginalPrice(amount: number, currency: string): string {
   if (currency === 'RUB') return `${formatted}\u00A0₽`;
   return `${formatted} ${currency}`;
 }
+
+export const MAX_PRICE_BY_CURRENCY: Record<string, number> = {
+  USD: 2_000_000,
+  CNY: 15_000_000,
+  RUB: 200_000_000,
+  JPY: 200_000_000,
+  KRW: 1_000_000_000,
+};
+
+export const MAX_BUDGET_RUB = 500_000_000;
+export const MAX_REPAIR_RUB = 50_000_000;
+export const MAX_MILEAGE_KM = 2_000_000;
+
+export const PHONE_PATTERN = '^\\+?[\\d\\s\\-()]{10,20}$';
+export const PHONE_TITLE =
+  'Введите номер телефона (10–15 цифр, например +7 (900) 000-00-00)';
+export const EMAIL_PATTERN = '^[^\\s@]+@[^\\s@]+\\.[A-Za-z]{2,}$';
+export const PASSWORD_PATTERN = '^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\\d)\\S{6,64}$';
+
+export function sanitizePhoneInput(raw: string): string {
+  let out = '';
+  let digits = 0;
+  for (let i = 0; i < raw.length && out.length < 20; i++) {
+    const ch = raw[i];
+    if (ch >= '0' && ch <= '9') {
+      if (digits >= 15) continue;
+      digits++;
+      out += ch;
+    } else if (ch === '+' && out.length === 0) {
+      out += ch;
+    } else if (ch === ' ' || ch === '-' || ch === '(' || ch === ')') {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+export function clampNumber(raw: string, max: number, min = 0): number {
+  if (raw === '') return 0;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return min;
+  return Math.min(max, Math.max(min, num));
+}

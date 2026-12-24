@@ -2,7 +2,14 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api, { getApiErrorMessage } from '../api';
 import { useAppContext } from '../context/AppContext';
-import { User } from '../types';
+import {
+  EMAIL_PATTERN,
+  PASSWORD_PATTERN,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  sanitizePhoneInput,
+  User,
+} from '../types';
 
 interface TokenResp {
   access_token: string;
@@ -42,6 +49,8 @@ export const LoginPage: React.FC = () => {
             <input
               type="email"
               className="form-control"
+              maxLength={120}
+              pattern={EMAIL_PATTERN}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -146,6 +155,8 @@ export const RegisterPage: React.FC = () => {
             <input
               type="email"
               className="form-control"
+              maxLength={120}
+              pattern={EMAIL_PATTERN}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -154,19 +165,27 @@ export const RegisterPage: React.FC = () => {
           <div className="mb-2">
             <label className="form-label small fw-semibold">Телефон</label>
             <input
-              type="text"
+              type="tel"
               className="form-control"
               placeholder="+7 (900) 000-00-00"
+              maxLength={20}
+              pattern={PHONE_PATTERN}
+              title={PHONE_TITLE}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
             />
           </div>
           <div className="mb-3">
-            <label className="form-label small fw-semibold">Пароль (минимум 4 символа)</label>
+            <label className="form-label small fw-semibold">
+              Пароль (6–64 символа, буквы и цифры)
+            </label>
             <input
               type="password"
               className="form-control"
-              minLength={4}
+              minLength={6}
+              maxLength={64}
+              pattern={PASSWORD_PATTERN}
+              title="Пароль должен быть от 6 до 64 символов без пробелов и содержать буквы и цифры"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

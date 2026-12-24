@@ -5,9 +5,14 @@ import { CarCard } from '../components/CarCard';
 import { useAppContext } from '../context/AppContext';
 import {
   Car,
+  clampNumber,
   COUNTRY_LABELS,
   formatOriginalPrice,
   formatRub,
+  MAX_BUDGET_RUB,
+  PHONE_PATTERN,
+  PHONE_TITLE,
+  sanitizePhoneInput,
   SavedCalculation,
   SelectionRequestItem,
   STATUS_LABELS,
@@ -329,14 +334,17 @@ export const CabinetPage: React.FC = () => {
                               <div className="col-sm-6">
                                 <label className="form-label small fw-semibold mb-1">Телефон</label>
                                 <input
-                                  type="text"
+                                  type="tel"
                                   className="form-control form-control-sm"
+                                  maxLength={20}
+                                  pattern={PHONE_PATTERN}
+                                  title={PHONE_TITLE}
                                   required
                                   value={editForm.contact_phone}
                                   onChange={(e) =>
                                     setEditForm((prev) => ({
                                       ...prev,
-                                      contact_phone: e.target.value,
+                                      contact_phone: sanitizePhoneInput(e.target.value),
                                     }))
                                   }
                                 />
@@ -362,12 +370,13 @@ export const CabinetPage: React.FC = () => {
                                   type="number"
                                   className="form-control form-control-sm"
                                   min={0}
+                                  max={MAX_BUDGET_RUB}
                                   step={50000}
                                   value={editForm.budget_rub}
                                   onChange={(e) =>
                                     setEditForm((prev) => ({
                                       ...prev,
-                                      budget_rub: Number(e.target.value),
+                                      budget_rub: clampNumber(e.target.value, MAX_BUDGET_RUB),
                                     }))
                                   }
                                 />
@@ -484,12 +493,15 @@ export const CabinetPage: React.FC = () => {
                 <div className="mb-2">
                   <label className="form-label small fw-semibold">Телефон для связи</label>
                   <input
-                    type="text"
+                    type="tel"
                     className="form-control form-control-sm"
                     placeholder="+7 (900) 000-00-00"
+                    maxLength={20}
+                    pattern={PHONE_PATTERN}
+                    title={PHONE_TITLE}
                     required
                     value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
+                    onChange={(e) => setContactPhone(sanitizePhoneInput(e.target.value))}
                   />
                 </div>
                 <div className="mb-2">
@@ -520,9 +532,11 @@ export const CabinetPage: React.FC = () => {
                   <input
                     type="number"
                     className="form-control form-control-sm"
+                    min={0}
+                    max={MAX_BUDGET_RUB}
                     step={50000}
                     value={budgetRub}
-                    onChange={(e) => setBudgetRub(Number(e.target.value))}
+                    onChange={(e) => setBudgetRub(clampNumber(e.target.value, MAX_BUDGET_RUB))}
                   />
                 </div>
                 <div className="mb-3">

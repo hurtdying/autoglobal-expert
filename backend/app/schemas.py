@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
+import re
 from typing import Literal
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 CountryCode = Literal["USA", "Japan", "Korea", "China", "Russia"]
 CurrencyCode = Literal["USD", "JPY", "KRW", "CNY", "RUB"]
@@ -9,25 +10,73 @@ RequestStatus = Literal["new", "in_progress", "completed", "rejected"]
 SelectionMode = Literal["wizard", "weights"]
 ScenarioCode = Literal["city", "family", "highway", "crossover", "eco"]
 
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+PHONE_CHARS_RE = re.compile(r"^\+?[\d\s\-()]{10,20}$")
+PASSWORD_RE = re.compile(r"^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\d)\S{6,64}$")
+
+MAX_PRICE_BY_CURRENCY: dict[str, int] = {
+    "USD": 2_000_000,
+    "CNY": 15_000_000,
+    "RUB": 200_000_000,
+    "JPY": 200_000_000,
+    "KRW": 1_000_000_000,
+}
+MAX_BUDGET_RUB = 500_000_000
+MAX_REPAIR_RUB = 50_000_000
+MAX_MILEAGE_KM = 2_000_000
+
+
+def _validate_phone(v: str, *, required: bool) -> str:
+    s = v.strip()
+    if not s:
+        if required:
+            raise ValueError("Укажите номер телефона")
+        return ""
+    if not PHONE_CHARS_RE.match(s):
+        raise ValueError(
+            "Некорректный формат телефона (допустимы +, цифры, пробелы, дефисы и скобки, до 20 символов)"
+        )
+    digits = re.sub(r"\D", "", s)
+    if not (10 <= len(digits) <= 15):
+        raise ValueError("Номер телефона должен содержать от 10 до 15 цифр")
+    return s
+
+
+def _validate_price_for_currency(price: float, currency: str) -> None:
+    max_val = MAX_PRICE_BY_CURRENCY.get(currency, 200_000_000)
+    if price > max_val:
+        raise ValueError(f"Максимальная цена для {currency}: {max_val:,}".replace(",", " "))
+
 
 # Схемы для пользователей и входа
 
 class UserCreate(BaseModel):
     email: str = Field(min_length=5, max_length=120)
     full_name: str = Field(min_length=1, max_length=120)
-    phone: str = Field(default="", max_length=40)
-    password: str = Field(min_length=4, max_length=128)
+    phone: str = Field(default="", max_length=20)
+    password: str = Field(min_length=6, max_length=64)
 
     @field_validator("email")
     @classmethod
     def validate_email(cls, v: str) -> str:
         s = v.strip().lower()
-        if "@" not in s:
-            raise ValueError("Некорректный email")
-        local, _, domain = s.partition("@")
-        if not local or "." not in domain or domain.startswith(".") or domain.endswith("."):
+        if ".." in s or not EMAIL_RE.match(s):
             raise ValueError("Некорректный email")
         return s
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        return _validate_phone(v, required=False)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if not PASSWORD_RE.match(v):
+            raise ValueError(
+                "Пароль должен быть от 6 до 64 символов без пробелов и содержать буквы и цифры"
+            )
+        return v
 
     @field_validator("full_name")
     @classmethod
@@ -39,8 +88,8 @@ class UserCreate(BaseModel):
 
 
 class UserLogin(BaseModel):
-    email: str
-    password: str
+    email: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=128)
 
 
 class UserOut(BaseModel):
@@ -77,12 +126,17 @@ class PriceBreakdown(BaseModel):
 class CalculatorInput(BaseModel):
     country: CountryCode = "Japan"
     currency: CurrencyCode = "JPY"
-    price_original: float = Field(default=2000000, gt=0)
+    price_original: float = Field(default=2000000, gt=0, le=1_000_000_000)
     year: int = Field(default=2022, ge=1990, le=2027)
     engine_type: str = "Бензин"
     engine_volume_cc: int = Field(default=1500, ge=0, le=12000)
     power_hp: int = Field(default=120, ge=1, le=2500)
-    repair_estimate_rub: float = Field(default=0.0, ge=0)
+    repair_estimate_rub: float = Field(default=0.0, ge=0, le=MAX_REPAIR_RUB)
+
+    @model_validator(mode="after")
+    def validate_price_limit(self) -> "CalculatorInput":
+        _validate_price_for_currency(self.price_original, self.currency)
+        return self
 
 
 class SavedCalculationCreate(CalculatorInput):
@@ -126,9 +180,9 @@ class CarBase(BaseModel):
     year: int = Field(ge=1980, le=2030)
     country: CountryCode
     source_platform: str = ""
-    price_original: float = Field(gt=0)
+    price_original: float = Field(gt=0, le=1_000_000_000)
     currency: CurrencyCode
-    mileage_km: int = Field(ge=0)
+    mileage_km: int = Field(ge=0, le=MAX_MILEAGE_KM)
     engine_type: str
     engine_volume_cc: int = Field(default=0, ge=0, le=12000)
     power_hp: int = Field(ge=1, le=2500)
@@ -139,12 +193,17 @@ class CarBase(BaseModel):
     color: str = "Белый"
     condition_note: str = "Без ДТП, заводской окрас"
     auction_grade: str = ""
-    estimated_repair_rub: float = Field(default=0.0, ge=0)
+    estimated_repair_rub: float = Field(default=0.0, ge=0, le=MAX_REPAIR_RUB)
     delivery_days: int = Field(default=30, ge=1, le=365)
     image_url: str = ""
     gallery: list[CarPhotoItem] = Field(default_factory=list)
     description: str = ""
     is_available: bool = True
+
+    @model_validator(mode="after")
+    def validate_price_limit(self) -> "CarBase":
+        _validate_price_for_currency(self.price_original, self.currency)
+        return self
 
 
 class CarCreate(CarBase):
@@ -166,7 +225,7 @@ class CarOut(CarBase):
 class SelectionInput(BaseModel):
     mode: SelectionMode = "wizard"  # wizard | weights
     scenario: ScenarioCode = "city"  # city | family | highway | crossover | eco
-    budget_rub: float = Field(default=2600000, gt=0)
+    budget_rub: float = Field(default=2600000, gt=0, le=MAX_BUDGET_RUB)
     allow_right_hand: bool = True
     max_delivery_days: int = Field(default=75, ge=1, le=365)
     min_year: int = Field(default=2019, ge=1980, le=2030)
@@ -191,14 +250,14 @@ class MatchedCarOut(BaseModel):
 class SelectionRequestCreate(BaseModel):
     request_type: RequestType = "import"  # import | inspection_rf
     contact_name: str = Field(min_length=1, max_length=120)
-    contact_phone: str = Field(min_length=5, max_length=50)
+    contact_phone: str = Field(min_length=10, max_length=20)
     city_rf: str = "Белгород"
     car_id: int | None = None
     target_car_text: str = ""
-    budget_rub: float = Field(default=0.0, ge=0)
+    budget_rub: float = Field(default=0.0, ge=0, le=MAX_BUDGET_RUB)
     requirements_summary: str = ""
 
-    @field_validator("contact_name", "contact_phone")
+    @field_validator("contact_name")
     @classmethod
     def validate_not_blank(cls, v: str) -> str:
         s = v.strip()
@@ -206,22 +265,24 @@ class SelectionRequestCreate(BaseModel):
             raise ValueError("Поле не должно быть пустым")
         return s
 
+    @field_validator("contact_phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        return _validate_phone(v, required=True)
+
 
 class SelectionRequestUpdate(BaseModel):
     request_type: RequestType = "import"  # import | inspection_rf
-    contact_phone: str = Field(min_length=5, max_length=50)
+    contact_phone: str = Field(min_length=10, max_length=20)
     city_rf: str = "Белгород"
     target_car_text: str = ""
-    budget_rub: float = Field(default=0.0, ge=0)
+    budget_rub: float = Field(default=0.0, ge=0, le=MAX_BUDGET_RUB)
     requirements_summary: str = ""
 
     @field_validator("contact_phone")
     @classmethod
-    def validate_phone_not_blank(cls, v: str) -> str:
-        s = v.strip()
-        if not s:
-            raise ValueError("Телефон не должен быть пустым")
-        return s
+    def validate_phone(cls, v: str) -> str:
+        return _validate_phone(v, required=True)
 
 
 class SelectionRequestStatusUpdate(BaseModel):
@@ -261,4 +322,4 @@ class TariffSettingOut(BaseModel):
 
 
 class TariffSettingUpdate(BaseModel):
-    value: float = Field(gt=0)
+    value: float = Field(gt=0, le=50_000_000)
