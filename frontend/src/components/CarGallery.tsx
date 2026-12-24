@@ -103,35 +103,39 @@ export const CarGallery: React.FC<CarGalleryProps> = ({
           alt={`${brand} ${model} — ${current?.label || 'Фото'}`}
         />
 
-        <span
-          className={`badge position-absolute top-0 start-0 m-3 fs-6 ${
-            COUNTRY_BADGE_CLASS[country] || 'bg-secondary'
-          }`}
-        >
-          {COUNTRY_LABELS[country] || country} • {sourcePlatform}
-        </span>
+        <div className="position-absolute top-0 start-0 end-0 p-2 p-sm-3 d-flex justify-content-between align-items-start gap-2">
+          <span
+            className={`badge text-truncate fs-6 ${
+              COUNTRY_BADGE_CLASS[country] || 'bg-secondary'
+            }`}
+            style={{ maxWidth: '65%' }}
+            title={`${COUNTRY_LABELS[country] || country} • ${sourcePlatform}`}
+          >
+            {COUNTRY_LABELS[country] || country} • {sourcePlatform}
+          </span>
 
-        <div className="position-absolute top-0 end-0 m-3 d-flex align-items-center gap-2">
-          {auctionGrade && (
-            <span className="badge bg-dark bg-opacity-75 fs-6 border border-secondary">
-              <i className="bi bi-award me-1 text-warning"></i>
-              {auctionGrade}
-            </span>
-          )}
-          {items.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-dark btn-sm bg-opacity-75 border-secondary"
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxOpen(true);
-              }}
-              aria-label="Открыть на весь экран"
-              title="Увеличить фото"
-            >
-              <i className="bi bi-arrows-fullscreen"></i>
-            </button>
-          )}
+          <div className="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+            {auctionGrade && (
+              <span className="badge bg-dark bg-opacity-75 fs-6 border border-secondary d-none d-sm-inline-flex align-items-center">
+                <i className="bi bi-award me-1 text-warning"></i>
+                {auctionGrade}
+              </span>
+            )}
+            {items.length > 0 && (
+              <button
+                type="button"
+                className="btn btn-dark btn-sm bg-opacity-75 border-secondary"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxOpen(true);
+                }}
+                aria-label="Открыть на весь экран"
+                title="Увеличить фото"
+              >
+                <i className="bi bi-arrows-fullscreen"></i>
+              </button>
+            )}
+          </div>
         </div>
 
         {items.length > 1 && (

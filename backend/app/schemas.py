@@ -77,8 +77,8 @@ class PriceBreakdown(BaseModel):
 class CalculatorInput(BaseModel):
     country: CountryCode = "Japan"
     currency: CurrencyCode = "JPY"
-    price_original: float = Field(default=2000000, ge=0)
-    year: int = Field(default=2022, ge=1980, le=2030)
+    price_original: float = Field(default=2000000, gt=0)
+    year: int = Field(default=2022, ge=1990, le=2027)
     engine_type: str = "Бензин"
     engine_volume_cc: int = Field(default=1500, ge=0, le=12000)
     power_hp: int = Field(default=120, ge=1, le=2500)

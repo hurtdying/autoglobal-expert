@@ -133,7 +133,7 @@ export const STATUS_LABELS: Record<string, { text: string; badge: string }> = {
 };
 
 export function formatRub(val: number): string {
-  return new Intl.NumberFormat('ru-RU').format(Math.round(val)) + ' ₽';
+  return new Intl.NumberFormat('ru-RU').format(Math.round(val)) + '\u00A0₽';
 }
 
 export function formatNumber(val: number): string {
@@ -146,6 +146,6 @@ export function formatOriginalPrice(amount: number, currency: string): string {
   if (currency === 'JPY') return `${formatted} ¥`;
   if (currency === 'KRW') return `${formatted} ₩`;
   if (currency === 'CNY') return `${formatted} CNY`;
-  if (currency === 'RUB') return `${formatted} ₽`;
+  if (currency === 'RUB') return `${formatted}\u00A0₽`;
   return `${formatted} ${currency}`;
 }

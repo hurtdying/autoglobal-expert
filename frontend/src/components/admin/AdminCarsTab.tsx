@@ -169,7 +169,7 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                 <input
                   type="text"
                   className="form-control form-control-sm"
-                  placeholder="Комплектация / поколение"
+                  placeholder="Например: XLE / NQ5"
                   value={form.generation}
                   onChange={(e) => setField('generation', e.target.value)}
                 />
@@ -473,8 +473,8 @@ export const AdminCarsTab: React.FC<AdminCarsTabProps> = ({
                       </small>
                     </td>
                     <td>{COUNTRY_LABELS[car.country]}</td>
-                    <td>{formatOriginalPrice(car.price_original, car.currency)}</td>
-                    <td className="fw-bold text-primary">
+                    <td className="text-nowrap">{formatOriginalPrice(car.price_original, car.currency)}</td>
+                    <td className="fw-bold text-primary text-nowrap">
                       {formatRub(car.turnkey_price_rub)}
                     </td>
                     <td className="text-end text-nowrap">

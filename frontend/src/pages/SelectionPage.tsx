@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { CarCard } from '../components/CarCard';
 import { useAppContext } from '../context/AppContext';
 import { COUNTRY_LABELS, formatNumber, formatRub, MatchedCar } from '../types';
@@ -146,7 +146,7 @@ export const SelectionPage: React.FC = () => {
       });
       setReqSuccess(true);
     } catch (err: any) {
-      setReqError(err.response?.data?.detail || 'Не удалось отправить анкету. Попробуйте позже.');
+      setReqError(getApiErrorMessage(err, 'Не удалось отправить анкету. Попробуйте позже.'));
     }
   };
 

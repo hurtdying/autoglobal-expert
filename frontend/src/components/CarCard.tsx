@@ -226,6 +226,7 @@ export const CarCard: React.FC<CarCardProps> = ({ car, matchPercent, reasons }) 
               onClick={handleFavClick}
               className={`btn btn-sm ${isFav ? 'btn-danger' : 'btn-outline-danger'}`}
               title={isFav ? 'Убрать из избранного' : 'Добавить в избранное'}
+              aria-label={isFav ? 'Убрать из избранного' : 'Добавить в избранное'}
             >
               <i className={`bi ${isFav ? 'bi-heart-fill' : 'bi-heart'}`}></i>
             </button>
@@ -233,7 +234,8 @@ export const CarCard: React.FC<CarCardProps> = ({ car, matchPercent, reasons }) 
               type="button"
               onClick={() => toggleCompare(car.id)}
               className={`btn btn-sm ${isCompared ? 'btn-dark' : 'btn-outline-secondary'}`}
-              title="Добавить к сравнению"
+              title={isCompared ? 'Убрать из сравнения' : 'Добавить к сравнению'}
+              aria-label={isCompared ? 'Убрать из сравнения' : 'Добавить к сравнению'}
             >
               <i className="bi bi-arrow-left-right"></i>
             </button>

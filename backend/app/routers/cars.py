@@ -65,7 +65,7 @@ def list_cars(
     cars_out = [calc.to_car_out(car) for car in rows]
 
     # Фильтрую уже по итоговой цене «под ключ» в рублях
-    if budget_max is not None and budget_max > 0:
+    if budget_max is not None and budget_max >= 0:
         cars_out = [c for c in cars_out if c.turnkey_price_rub <= budget_max]
 
     # Сортирую выдачу по выбранному полю

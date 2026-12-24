@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { useAppContext } from '../context/AppContext';
 import {
   COUNTRY_LABELS,
@@ -65,6 +65,22 @@ export const CalculatorPage: React.FC = () => {
 
   useEffect(() => {
     const controller = new AbortController();
+    if (!Number.isFinite(priceOriginal) || priceOriginal <= 0) {
+      setCalcError('Укажите положительную стоимость автомобиля.');
+      return;
+    }
+    if (!Number.isFinite(year) || year < 1990 || year > 2027) {
+      setCalcError('Укажите год выпуска от 1990 до 2027.');
+      return;
+    }
+    if (!Number.isFinite(powerHp) || powerHp < 1 || powerHp > 2500) {
+      setCalcError('Укажите мощность двигателя от 1 до 2500 л.с.');
+      return;
+    }
+    if (!Number.isFinite(repairEstimateRub) || repairEstimateRub < 0) {
+      setCalcError('Резерв на ремонт не может быть отрицательным.');
+      return;
+    }
     setCalcError('');
     const timer = setTimeout(() => {
       api
@@ -85,7 +101,7 @@ export const CalculatorPage: React.FC = () => {
         .then((res) => setBreakdown(res.data))
         .catch((err) => {
           if (axios.isCancel(err)) return;
-          setCalcError(err.response?.data?.detail || 'Не удалось выполнить расчёт.');
+          setCalcError(getApiErrorMessage(err, 'Не удалось выполнить расчёт.'));
         });
     }, 150);
     return () => {
@@ -127,7 +143,7 @@ export const CalculatorPage: React.FC = () => {
       setSavedMsg(true);
       setTimeout(() => setSavedMsg(false), 4000);
     } catch (err: any) {
-      setSaveError(err.response?.data?.detail || 'Не удалось сохранить расчёт.');
+      setSaveError(getApiErrorMessage(err, 'Не удалось сохранить расчёт.'));
     }
   };
 
@@ -146,7 +162,7 @@ export const CalculatorPage: React.FC = () => {
         <div className="bg-white border rounded px-3 py-2 mb-4 d-flex flex-wrap gap-3 small">
           {currencyRates.map((r) => (
             <span key={r.key} className="text-muted">
-              {r.name}: <strong className="text-dark">{r.value} {r.unit}</strong>
+              {r.name}: <strong className="text-dark text-nowrap">{r.value} {r.unit}</strong>
             </span>
           ))}
         </div>
@@ -196,7 +212,7 @@ export const CalculatorPage: React.FC = () => {
                 <input
                   type="number"
                   className="form-control"
-                  min={0}
+                  min={1}
                   value={priceOriginal}
                   onChange={(e) => setPriceOriginal(Number(e.target.value))}
                 />
@@ -207,8 +223,8 @@ export const CalculatorPage: React.FC = () => {
                 <input
                   type="number"
                   className="form-control"
-                  min={2010}
-                  max={2026}
+                  min={1990}
+                  max={2027}
                   value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
                 />

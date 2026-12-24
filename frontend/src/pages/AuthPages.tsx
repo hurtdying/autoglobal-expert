@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { useAppContext } from '../context/AppContext';
 import { User } from '../types';
 
@@ -25,7 +25,7 @@ export const LoginPage: React.FC = () => {
       setAuthData(res.data.access_token, res.data.user);
       navigate(res.data.user.role === 'admin' ? '/admin' : '/cabinet');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Ошибка входа. Проверьте логин и пароль.');
+      setError(getApiErrorMessage(err, 'Ошибка входа. Проверьте логин и пароль.'));
     }
   };
 
@@ -119,7 +119,7 @@ export const RegisterPage: React.FC = () => {
       setAuthData(res.data.access_token, res.data.user);
       navigate('/cabinet');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Не удалось зарегистрировать пользователя.');
+      setError(getApiErrorMessage(err, 'Не удалось зарегистрировать пользователя.'));
     }
   };
 

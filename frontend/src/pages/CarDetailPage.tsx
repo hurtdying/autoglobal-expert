@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { CarGallery } from '../components/CarGallery';
 import { useAppContext } from '../context/AppContext';
 import {
@@ -81,7 +81,7 @@ export const CarDetailPage: React.FC = () => {
       });
       setReqSent(true);
     } catch (err: any) {
-      setReqError(err.response?.data?.detail || 'Не удалось отправить заявку. Попробуйте позже.');
+      setReqError(getApiErrorMessage(err, 'Не удалось отправить заявку. Попробуйте позже.'));
     }
   };
 
@@ -117,9 +117,9 @@ export const CarDetailPage: React.FC = () => {
             />
 
             <div className="card-body">
-              <h2 className="fw-bold mb-1">
+              <h1 className="h2 fw-bold mb-1">
                 {car.brand} {car.model} ({car.year} г.)
-              </h2>
+              </h1>
               <p className="text-muted mb-3">{car.generation}</p>
               <p className="mb-4">{car.description}</p>
 
@@ -219,21 +219,21 @@ export const CarDetailPage: React.FC = () => {
               <tbody>
                 <tr>
                   <td>Стоимость авто в рублях</td>
-                  <td className="text-end fw-semibold">{formatRub(bd.car_price_rub)}</td>
+                  <td className="text-end fw-semibold text-nowrap">{formatRub(bd.car_price_rub)}</td>
                 </tr>
                 {car.country !== 'Russia' && (
                   <>
                     <tr>
                       <td>Таможенная пошлина РФ</td>
-                      <td className="text-end fw-semibold">{formatRub(bd.customs_duty_rub)}</td>
+                      <td className="text-end fw-semibold text-nowrap">{formatRub(bd.customs_duty_rub)}</td>
                     </tr>
                     <tr>
                       <td>Утилизационный сбор</td>
-                      <td className="text-end fw-semibold">{formatRub(bd.util_fee_rub)}</td>
+                      <td className="text-end fw-semibold text-nowrap">{formatRub(bd.util_fee_rub)}</td>
                     </tr>
                     <tr>
                       <td>Фрахт и доставка до РФ</td>
-                      <td className="text-end fw-semibold">{formatRub(bd.logistics_rub)}</td>
+                      <td className="text-end fw-semibold text-nowrap">{formatRub(bd.logistics_rub)}</td>
                     </tr>
                   </>
                 )}
@@ -243,17 +243,17 @@ export const CarDetailPage: React.FC = () => {
                       ? 'Выездная диагностика и сопровождение'
                       : 'СБКТС, ЭПТС, брокер и комиссия'}
                   </td>
-                  <td className="text-end fw-semibold">{formatRub(bd.docs_and_commission_rub)}</td>
+                  <td className="text-end fw-semibold text-nowrap">{formatRub(bd.docs_and_commission_rub)}</td>
                 </tr>
                 {bd.repair_estimate_rub > 0 && (
                   <tr>
                     <td>Расчётный резерв на кузовной ремонт</td>
-                    <td className="text-end fw-semibold">{formatRub(bd.repair_estimate_rub)}</td>
+                    <td className="text-end fw-semibold text-nowrap">{formatRub(bd.repair_estimate_rub)}</td>
                   </tr>
                 )}
                 <tr className="table-primary fw-bold">
                   <td>Итого «под ключ»</td>
-                  <td className="text-end">{formatRub(bd.total_price_rub)}</td>
+                  <td className="text-end text-nowrap">{formatRub(bd.total_price_rub)}</td>
                 </tr>
               </tbody>
             </table>

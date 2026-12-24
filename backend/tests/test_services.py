@@ -265,6 +265,10 @@ class TestSchemasAndSpaSecurity(unittest.TestCase):
         with self.assertRaises(ValidationError):
             CalculatorInput(price_original=-100)
         with self.assertRaises(ValidationError):
+            CalculatorInput(price_original=0)
+        with self.assertRaises(ValidationError):
+            CalculatorInput(year=2030)
+        with self.assertRaises(ValidationError):
             SelectionRequestStatusUpdate(status="unknown")
         with self.assertRaises(ValidationError):
             TariffSettingUpdate(value=0)

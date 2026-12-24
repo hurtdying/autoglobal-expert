@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { AdminCarsTab, CarPayload } from '../components/admin/AdminCarsTab';
 import { AdminRequestsTab } from '../components/admin/AdminRequestsTab';
 import { AdminTariffsTab } from '../components/admin/AdminTariffsTab';
@@ -91,7 +91,7 @@ export const AdminPage: React.FC = () => {
       refreshStats();
       showToast(`Заявка №${id} обновлена`);
     } catch (err: any) {
-      showToast(err.response?.data?.detail || `Не удалось обновить заявку №${id}`, true);
+      showToast(getApiErrorMessage(err, `Не удалось обновить заявку №${id}`), true);
     }
   };
 
@@ -103,7 +103,7 @@ export const AdminPage: React.FC = () => {
       showToast(`Автомобиль ${res.data.brand} ${res.data.model} добавлен в каталог`);
       return true;
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Не удалось добавить автомобиль', true);
+      showToast(getApiErrorMessage(err, 'Не удалось добавить автомобиль'), true);
       return false;
     }
   };
@@ -118,7 +118,7 @@ export const AdminPage: React.FC = () => {
       showToast(`Карточка ${res.data.brand} ${res.data.model} обновлена`);
       return true;
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Не удалось обновить автомобиль', true);
+      showToast(getApiErrorMessage(err, 'Не удалось обновить автомобиль'), true);
       return false;
     }
   };
@@ -131,7 +131,7 @@ export const AdminPage: React.FC = () => {
       refreshStats();
       showToast('Карточка автомобиля удалена');
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Не удалось удалить автомобиль', true);
+      showToast(getApiErrorMessage(err, 'Не удалось удалить автомобиль'), true);
     }
   };
 
@@ -141,7 +141,7 @@ export const AdminPage: React.FC = () => {
       setTariffs((prev) => prev.map((t) => (t.key === key ? res.data : t)));
       showToast(`Тариф «${res.data.name}» сохранён`);
     } catch (err: any) {
-      showToast(err.response?.data?.detail || 'Не удалось сохранить тариф', true);
+      showToast(getApiErrorMessage(err, 'Не удалось сохранить тариф'), true);
     }
   };
 

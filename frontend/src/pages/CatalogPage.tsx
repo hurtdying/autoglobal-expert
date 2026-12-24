@@ -69,7 +69,7 @@ export const CatalogPage: React.FC = () => {
     if (steeringWheel) params.steering_wheel = steeringWheel;
     if (yearMin) params.year_min = Number(yearMin);
     if (mileageMax) params.mileage_max = Number(mileageMax);
-    if (budgetMax) params.budget_max = Number(budgetMax);
+    if (budgetMax.trim() !== '') params.budget_max = Number(budgetMax);
 
     const timer = setTimeout(() => {
       api

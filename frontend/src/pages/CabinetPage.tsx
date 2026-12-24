@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import api from '../api';
+import api, { getApiErrorMessage } from '../api';
 import { CarCard } from '../components/CarCard';
 import { useAppContext } from '../context/AppContext';
 import {
@@ -105,7 +105,7 @@ export const CabinetPage: React.FC = () => {
       setCreatedAlert(true);
       setTimeout(() => setCreatedAlert(false), 3500);
     } catch (err: any) {
-      setReqError(err.response?.data?.detail || 'Не удалось отправить заявку.');
+      setReqError(getApiErrorMessage(err, 'Не удалось отправить заявку.'));
     }
   };
 
@@ -135,7 +135,7 @@ export const CabinetPage: React.FC = () => {
       setRequests((prev) => prev.map((item) => (item.id === id ? res.data : item)));
       setEditingReqId(null);
     } catch (err: any) {
-      setReqActionError(err.response?.data?.detail || 'Не удалось сохранить изменения.');
+      setReqActionError(getApiErrorMessage(err, 'Не удалось сохранить изменения.'));
     }
   };
 
@@ -148,7 +148,7 @@ export const CabinetPage: React.FC = () => {
         setEditingReqId(null);
       }
     } catch (err: any) {
-      setReqActionError(err.response?.data?.detail || 'Не удалось удалить заявку.');
+      setReqActionError(getApiErrorMessage(err, 'Не удалось удалить заявку.'));
     }
   };
 
