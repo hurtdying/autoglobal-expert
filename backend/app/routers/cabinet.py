@@ -12,6 +12,7 @@ from app.schemas import (
     SavedCalculationOut,
     SelectionRequestCreate,
     SelectionRequestOut,
+    SelectionRequestUpdate,
 )
 from app.services.calculator import TurnkeyCalculator
 
@@ -166,6 +167,61 @@ def list_my_requests(
         .all()
     )
     return [SelectionRequestOut.model_validate(r) for r in rows]
+
+
+@router.put("/cabinet/requests/{req_id}", response_model=SelectionRequestOut)
+def update_my_request(
+    req_id: int,
+    payload: SelectionRequestUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Даю клиенту поправить свою заявку, пока менеджер её не взял в работу."""
+    row = (
+        db.query(SelectionRequest)
+        .filter(
+            SelectionRequest.id == req_id,
+            SelectionRequest.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Заявка не найдена")
+    if row.status != "new":
+        raise HTTPException(status_code=400, detail="Редактировать можно только новую заявку")
+    row.request_type = payload.request_type
+    row.contact_phone = payload.contact_phone.strip()
+    row.city_rf = payload.city_rf.strip() or "Белгород"
+    row.target_car_text = payload.target_car_text.strip()
+    row.budget_rub = payload.budget_rub
+    row.requirements_summary = payload.requirements_summary.strip()
+    db.commit()
+    db.refresh(row)
+    return SelectionRequestOut.model_validate(row)
+
+
+@router.delete("/cabinet/requests/{req_id}")
+def delete_my_request(
+    req_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Удаляю заявку пользователя, но только если она ещё в статусе new."""
+    row = (
+        db.query(SelectionRequest)
+        .filter(
+            SelectionRequest.id == req_id,
+            SelectionRequest.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Заявка не найдена")
+    if row.status != "new":
+        raise HTTPException(status_code=400, detail="Удалить можно только новую заявку")
+    db.delete(row)
+    db.commit()
+    return {"deleted": True, "id": req_id}
 
 
 @router.post("/requests", response_model=SelectionRequestOut)

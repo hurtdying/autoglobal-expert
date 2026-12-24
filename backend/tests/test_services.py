@@ -10,9 +10,11 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.config import normalize_database_url  # noqa: E402
 from app.main import FRONTEND_DIST, serve_react_spa  # noqa: E402
-from app.models import Car, TariffSetting  # noqa: E402
+from app.models import Car, SelectionRequest, TariffSetting, User  # noqa: E402
 from app.routers.admin import admin_update_car  # noqa: E402
+from app.routers.cabinet import delete_my_request, update_my_request  # noqa: E402
 from app.schemas import (  # noqa: E402
     CalculatorInput,
     CarBase,
@@ -21,6 +23,7 @@ from app.schemas import (  # noqa: E402
     SelectionInput,
     SelectionRequestCreate,
     SelectionRequestStatusUpdate,
+    SelectionRequestUpdate,
     TariffSettingUpdate,
     UserCreate,
 )
@@ -270,6 +273,20 @@ class TestSchemasAndSpaSecurity(unittest.TestCase):
         with self.assertRaises(ValidationError):
             SelectionRequestCreate(contact_name="   ", contact_phone="+79001112233")
 
+    def test_normalize_database_url(self):
+        self.assertEqual(
+            normalize_database_url("postgres://u:p@host/db"),
+            "postgresql+psycopg://u:p@host/db",
+        )
+        self.assertEqual(
+            normalize_database_url("postgresql://u:p@host/db"),
+            "postgresql+psycopg://u:p@host/db",
+        )
+        self.assertEqual(
+            normalize_database_url("postgresql+psycopg://u:p@host/db"),
+            "postgresql+psycopg://u:p@host/db",
+        )
+
     @unittest.skipUnless((FRONTEND_DIST / "index.html").exists(), "frontend/dist not built")
     def test_spa_blocks_path_traversal_and_unknown_api(self):
         resp = serve_react_spa("../../backend/.env")
@@ -408,6 +425,112 @@ class TestAdminUpdateCar(unittest.TestCase):
         with self.assertRaises(HTTPException) as ctx:
             admin_update_car(car_id=999, payload=payload, db=db, _admin=None)
         self.assertEqual(ctx.exception.status_code, 404)
+
+
+class _RequestFakeDB:
+    def __init__(self, req):
+        self.req = req
+        self.deleted = None
+        self.committed = False
+        self.refreshed = False
+
+    def query(self, _model):
+        return _CarFakeQuery(self.req)
+
+    def delete(self, obj):
+        self.deleted = obj
+
+    def commit(self):
+        self.committed = True
+
+    def refresh(self, _obj):
+        self.refreshed = True
+
+
+class TestCabinetRequests(unittest.TestCase):
+    def _make_user(self) -> User:
+        return User(
+            id=5,
+            email="student@autoselect.ru",
+            full_name="Тестовый Клиент",
+            phone="+7 (900) 000-00-00",
+            password_hash="hash",
+            role="user",
+            created_at=datetime(2026, 1, 1),
+        )
+
+    def _make_request(self, status: str = "new") -> SelectionRequest:
+        return SelectionRequest(
+            id=12,
+            user_id=5,
+            car_id=None,
+            request_type="import",
+            contact_name="Тестовый Клиент",
+            contact_phone="+7 (900) 000-00-00",
+            city_rf="Белгород",
+            target_car_text="Kia Sportage",
+            budget_rub=2_500_000,
+            requirements_summary="До 50 тыс. км",
+            status=status,
+            manager_comment="",
+            created_at=datetime(2026, 1, 2),
+        )
+
+    def test_update_new_request_succeeds(self):
+        req = self._make_request(status="new")
+        db = _RequestFakeDB(req)
+        payload = SelectionRequestUpdate(
+            request_type="inspection_rf",
+            contact_phone="+7 (900) 111-22-33",
+            city_rf="Воронеж",
+            target_car_text="Toyota Camry",
+            budget_rub=3_000_000,
+            requirements_summary="Полный привод, не старше 2021",
+        )
+
+        out = update_my_request(req_id=12, payload=payload, current_user=self._make_user(), db=db)
+
+        self.assertTrue(db.committed)
+        self.assertTrue(db.refreshed)
+        self.assertEqual(out.request_type, "inspection_rf")
+        self.assertEqual(out.contact_phone, "+7 (900) 111-22-33")
+        self.assertEqual(out.city_rf, "Воронеж")
+        self.assertEqual(out.target_car_text, "Toyota Camry")
+        self.assertEqual(out.budget_rub, 3_000_000)
+
+    def test_update_in_progress_request_raises_400(self):
+        req = self._make_request(status="in_progress")
+        db = _RequestFakeDB(req)
+        payload = SelectionRequestUpdate(
+            contact_phone="+7 (900) 111-22-33",
+            target_car_text="Mazda CX-5",
+        )
+        with self.assertRaises(HTTPException) as ctx:
+            update_my_request(req_id=12, payload=payload, current_user=self._make_user(), db=db)
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertFalse(db.committed)
+
+    def test_delete_new_request_succeeds(self):
+        req = self._make_request(status="new")
+        db = _RequestFakeDB(req)
+
+        res = delete_my_request(req_id=12, current_user=self._make_user(), db=db)
+
+        self.assertEqual(res, {"deleted": True, "id": 12})
+        self.assertIs(db.deleted, req)
+        self.assertTrue(db.committed)
+
+    def test_delete_non_new_or_missing_request_raises(self):
+        in_progress_db = _RequestFakeDB(self._make_request(status="in_progress"))
+        with self.assertRaises(HTTPException) as ctx:
+            delete_my_request(req_id=12, current_user=self._make_user(), db=in_progress_db)
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertFalse(in_progress_db.committed)
+
+        missing_db = _RequestFakeDB(None)
+        with self.assertRaises(HTTPException) as ctx_missing:
+            delete_my_request(req_id=999, current_user=self._make_user(), db=missing_db)
+        self.assertEqual(ctx_missing.exception.status_code, 404)
 
 
 if __name__ == "__main__":

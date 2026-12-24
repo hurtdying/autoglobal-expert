@@ -30,6 +30,16 @@ export const CabinetPage: React.FC = () => {
   const [createdAlert, setCreatedAlert] = useState(false);
   const [error, setError] = useState('');
   const [reqError, setReqError] = useState('');
+  const [reqActionError, setReqActionError] = useState('');
+  const [editingReqId, setEditingReqId] = useState<number | null>(null);
+  const [editForm, setEditForm] = useState({
+    request_type: 'import',
+    contact_phone: '',
+    city_rf: 'Белгород',
+    target_car_text: '',
+    budget_rub: 0,
+    requirements_summary: '',
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -96,6 +106,49 @@ export const CabinetPage: React.FC = () => {
       setTimeout(() => setCreatedAlert(false), 3500);
     } catch (err: any) {
       setReqError(err.response?.data?.detail || 'Не удалось отправить заявку.');
+    }
+  };
+
+  const startEditRequest = (r: SelectionRequestItem) => {
+    setReqActionError('');
+    setEditingReqId(r.id);
+    setEditForm({
+      request_type: r.request_type,
+      contact_phone: r.contact_phone,
+      city_rf: r.city_rf,
+      target_car_text: r.target_car_text,
+      budget_rub: r.budget_rub,
+      requirements_summary: r.requirements_summary,
+    });
+  };
+
+  const cancelEditRequest = () => {
+    setEditingReqId(null);
+    setReqActionError('');
+  };
+
+  const handleSaveRequest = async (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    setReqActionError('');
+    try {
+      const res = await api.put<SelectionRequestItem>(`/cabinet/requests/${id}`, editForm);
+      setRequests((prev) => prev.map((item) => (item.id === id ? res.data : item)));
+      setEditingReqId(null);
+    } catch (err: any) {
+      setReqActionError(err.response?.data?.detail || 'Не удалось сохранить изменения.');
+    }
+  };
+
+  const handleDeleteRequest = async (id: number) => {
+    setReqActionError('');
+    try {
+      await api.delete(`/cabinet/requests/${id}`);
+      setRequests((prev) => prev.filter((item) => item.id !== id));
+      if (editingReqId === id) {
+        setEditingReqId(null);
+      }
+    } catch (err: any) {
+      setReqActionError(err.response?.data?.detail || 'Не удалось удалить заявку.');
     }
   };
 
@@ -225,6 +278,9 @@ export const CabinetPage: React.FC = () => {
           <div className="col-lg-7">
             <div className="card shadow-sm border-0 p-3">
               <h5 className="fw-bold mb-3">История моих заявок</h5>
+              {reqActionError && (
+                <div className="alert alert-danger small">{reqActionError}</div>
+              )}
               {requests.length === 0 ? (
                 <div className="alert alert-secondary mb-0">
                   Вы ещё не отправляли заявок на подбор или выездной осмотр.
@@ -236,6 +292,7 @@ export const CabinetPage: React.FC = () => {
                       text: r.status,
                       badge: 'bg-secondary',
                     };
+                    const isEditing = editingReqId === r.id;
                     return (
                       <div
                         key={r.id}
@@ -250,20 +307,150 @@ export const CabinetPage: React.FC = () => {
                           </span>
                           <span className={`badge ${st.badge}`}>{st.text}</span>
                         </div>
-                        <div className="small mb-1">
-                          <strong>Желаемый авто:</strong> {r.target_car_text || 'По анкете требований'}
-                        </div>
-                        <div className="small mb-1">
-                          <strong>Город:</strong> {r.city_rf} · <strong>Бюджет:</strong>{' '}
-                          {r.budget_rub > 0 ? formatRub(r.budget_rub) : 'Не указан'}
-                        </div>
-                        {r.requirements_summary && (
-                          <div className="small text-muted mb-1">{r.requirements_summary}</div>
-                        )}
-                        {r.manager_comment && (
-                          <div className="mt-2 ps-3 border-start border-2 small text-dark">
-                            <strong>Ответ менеджера:</strong> {r.manager_comment}
-                          </div>
+                        {isEditing ? (
+                          <form onSubmit={(e) => handleSaveRequest(e, r.id)} className="mt-2">
+                            <div className="row g-2 mb-2">
+                              <div className="col-sm-6">
+                                <label className="form-label small fw-semibold mb-1">Тип услуги</label>
+                                <select
+                                  className="form-select form-select-sm"
+                                  value={editForm.request_type}
+                                  onChange={(e) =>
+                                    setEditForm((prev) => ({
+                                      ...prev,
+                                      request_type: e.target.value,
+                                    }))
+                                  }
+                                >
+                                  <option value="import">Импорт авто под ключ</option>
+                                  <option value="inspection_rf">Выездной осмотр в РФ</option>
+                                </select>
+                              </div>
+                              <div className="col-sm-6">
+                                <label className="form-label small fw-semibold mb-1">Телефон</label>
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm"
+                                  required
+                                  value={editForm.contact_phone}
+                                  onChange={(e) =>
+                                    setEditForm((prev) => ({
+                                      ...prev,
+                                      contact_phone: e.target.value,
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div className="col-sm-6">
+                                <label className="form-label small fw-semibold mb-1">Город РФ</label>
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm"
+                                  required
+                                  value={editForm.city_rf}
+                                  onChange={(e) =>
+                                    setEditForm((prev) => ({
+                                      ...prev,
+                                      city_rf: e.target.value,
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div className="col-sm-6">
+                                <label className="form-label small fw-semibold mb-1">Бюджет, ₽</label>
+                                <input
+                                  type="number"
+                                  className="form-control form-control-sm"
+                                  min={0}
+                                  step={50000}
+                                  value={editForm.budget_rub}
+                                  onChange={(e) =>
+                                    setEditForm((prev) => ({
+                                      ...prev,
+                                      budget_rub: Number(e.target.value),
+                                    }))
+                                  }
+                                />
+                              </div>
+                            </div>
+                            <div className="mb-2">
+                              <label className="form-label small fw-semibold mb-1">Желаемый авто</label>
+                              <input
+                                type="text"
+                                className="form-control form-control-sm"
+                                value={editForm.target_car_text}
+                                onChange={(e) =>
+                                  setEditForm((prev) => ({
+                                    ...prev,
+                                    target_car_text: e.target.value,
+                                  }))
+                                }
+                              />
+                            </div>
+                            <div className="mb-2">
+                              <label className="form-label small fw-semibold mb-1">Требования</label>
+                              <textarea
+                                className="form-control form-control-sm"
+                                rows={2}
+                                value={editForm.requirements_summary}
+                                onChange={(e) =>
+                                  setEditForm((prev) => ({
+                                    ...prev,
+                                    requirements_summary: e.target.value,
+                                  }))
+                                }
+                              />
+                            </div>
+                            <div className="d-flex gap-2">
+                              <button type="submit" className="btn btn-primary btn-sm">
+                                Сохранить
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelEditRequest}
+                                className="btn btn-outline-secondary btn-sm"
+                              >
+                                Отмена
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <div className="small mb-1">
+                              <strong>Желаемый авто:</strong> {r.target_car_text || 'По анкете требований'}
+                            </div>
+                            <div className="small mb-1">
+                              <strong>Город:</strong> {r.city_rf} · <strong>Бюджет:</strong>{' '}
+                              {r.budget_rub > 0 ? formatRub(r.budget_rub) : 'Не указан'}
+                            </div>
+                            {r.requirements_summary && (
+                              <div className="small text-muted mb-1">{r.requirements_summary}</div>
+                            )}
+                            {r.manager_comment && (
+                              <div className="mt-2 ps-3 border-start border-2 small text-dark">
+                                <strong>Ответ менеджера:</strong> {r.manager_comment}
+                              </div>
+                            )}
+                            {/* Показываю правку и удаление только пока заявку ещё не взяли в работу */}
+                            {r.status === 'new' && (
+                              <div className="d-flex gap-2 mt-2">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditRequest(r)}
+                                  className="btn btn-outline-primary btn-sm"
+                                >
+                                  Редактировать
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteRequest(r.id)}
+                                  className="btn btn-outline-danger btn-sm"
+                                >
+                                  Удалить
+                                </button>
+                              </div>
+                            )}
+                          </>
                         )}
                       </div>
                     );

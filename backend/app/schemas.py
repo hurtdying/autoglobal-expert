@@ -207,6 +207,23 @@ class SelectionRequestCreate(BaseModel):
         return s
 
 
+class SelectionRequestUpdate(BaseModel):
+    request_type: RequestType = "import"  # import | inspection_rf
+    contact_phone: str = Field(min_length=5, max_length=50)
+    city_rf: str = "Белгород"
+    target_car_text: str = ""
+    budget_rub: float = Field(default=0.0, ge=0)
+    requirements_summary: str = ""
+
+    @field_validator("contact_phone")
+    @classmethod
+    def validate_phone_not_blank(cls, v: str) -> str:
+        s = v.strip()
+        if not s:
+            raise ValueError("Телефон не должен быть пустым")
+        return s
+
+
 class SelectionRequestStatusUpdate(BaseModel):
     status: RequestStatus  # new | in_progress | completed | rejected
     manager_comment: str = ""

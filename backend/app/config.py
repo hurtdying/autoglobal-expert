@@ -13,6 +13,15 @@ _DEFAULT_CORS_ORIGINS = [
 ]
 
 
+def normalize_database_url(url: str) -> str:
+    """Привожу ссылку на PostgreSQL к драйверу psycopg (облачные хостинги обычно отдают postgresql://)."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
 class Settings:
     """Мои настройки проекта — подгружаю их из .env или переменных окружения."""
 
@@ -26,9 +35,11 @@ class Settings:
                 key, value = line.split("=", 1)
                 os.environ.setdefault(key.strip(), value.strip())
 
-        self.DATABASE_URL: str = os.getenv(
-            "DATABASE_URL",
-            "postgresql+psycopg://postgres@127.0.0.1:5432/autoselect_db",
+        self.DATABASE_URL: str = normalize_database_url(
+            os.getenv(
+                "DATABASE_URL",
+                "postgresql+psycopg://postgres@127.0.0.1:5432/autoselect_db",
+            )
         )
         jwt_secret = os.getenv("JWT_SECRET", "").strip()
         if not jwt_secret:
